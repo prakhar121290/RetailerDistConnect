@@ -93,7 +93,27 @@ const Marketplace = ({ user, onLogout }) => {
     }
   };
 
-  const categories = [
+  const addToComparison = (product) => {
+    if (comparison.find(p => p.id === product.id)) {
+      toast.info('Product already in comparison');
+      return;
+    }
+    if (comparison.length >= 3) {
+      toast.error('Maximum 3 products can be compared');
+      return;
+    }
+    setComparison([...comparison, product]);
+    toast.success(`${product.name} added to comparison`);
+  };
+
+  const removeFromComparison = (productId) => {
+    setComparison(comparison.filter(p => p.id !== productId));
+  };
+
+  const clearComparison = () => {
+    setComparison([]);
+    setShowComparison(false);
+  };
     'Baby Food', 'Diapers', 'Baby Care', 'Toys', 'Clothing', 'Feeding', 'Health & Safety', 'Baby Gear'
   ];
 
