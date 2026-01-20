@@ -309,6 +309,174 @@ class BabyConnectAPITester:
             data=registration_data
         )[0]
 
+    # Subscription API Tests
+    def test_get_subscription_plans(self):
+        """Test getting subscription plans"""
+        success, response = self.run_test(
+            "Get Subscription Plans",
+            "GET",
+            "subscription/plans",
+            200
+        )
+        if success and isinstance(response, list) and len(response) == 3:
+            print(f"   Found {len(response)} subscription plans")
+            # Verify plan structure
+            for plan in response:
+                if 'id' in plan and 'name' in plan and 'price' in plan and 'features' in plan:
+                    print(f"   Plan: {plan['name']} - ₹{plan['price']}/month")
+                else:
+                    print(f"   ⚠️  Plan missing required fields: {plan}")
+                    return False
+            return True
+        return False
+
+    def test_get_current_subscription_free_user(self):
+        """Test getting current subscription for free user (retailer)"""
+        success, response = self.run_test(
+            "Get Current Subscription (Free User)",
+            "GET",
+            "subscription/current",
+            200,
+            token=self.retailer_token
+        )
+        if success and response.get('plan_id') == 'free':
+            print(f"   Free user subscription: {response.get('plan_name', 'Free')}")
+            return True
+        return False
+
+    def test_premium_distributor_login(self):
+        """Test login for premium distributor"""
+        success, response = self.run_test(
+            "Premium Distributor Login",
+            "POST",
+            "auth/login",
+            200,
+            data={"email": "rajesh@abcdistributors.com", "password": "password123"}
+        )
+        if success and 'access_token' in response:
+            self.premium_token = response['access_token']
+            self.premium_user = response['user']
+            print(f"   Premium distributor logged in: {self.premium_user['name']}")
+            return True
+        return False
+
+    def test_enterprise_distributor_login(self):
+        """Test login for enterprise distributor"""
+        success, response = self.run_test(
+            "Enterprise Distributor Login",
+            "POST",
+            "auth/login",
+            200,
+            data={"email": "priya@premiumbabycare.com", "password": "password123"}
+        )
+        if success and 'access_token' in response:
+            self.enterprise_token = response['access_token']
+            self.enterprise_user = response['user']
+            print(f"   Enterprise distributor logged in: {self.enterprise_user['name']}")
+            return True
+        return False
+
+    def test_get_current_subscription_premium_user(self):
+        """Test getting current subscription for premium user"""
+        if not hasattr(self, 'premium_token'):
+            return False
+        success, response = self.run_test(
+            "Get Current Subscription (Premium User)",
+            "GET",
+            "subscription/current",
+            200,
+            token=self.premium_token
+        )
+        if success and response.get('plan_id') == 'premium':
+            print(f"   Premium user subscription: {response.get('plan_name', 'Premium')}")
+            return True
+        return False
+
+    def test_get_current_subscription_enterprise_user(self):
+        """Test getting current subscription for enterprise user"""
+        if not hasattr(self, 'enterprise_token'):
+            return False
+        success, response = self.run_test(
+            "Get Current Subscription (Enterprise User)",
+            "GET",
+            "subscription/current",
+            200,
+            token=self.enterprise_token
+        )
+        if success and response.get('plan_id') == 'enterprise':
+            print(f"   Enterprise user subscription: {response.get('plan_name', 'Enterprise')}")
+            return True
+        return False
+
+    def test_enhanced_products_priority_ranking(self):
+        """Test enhanced products API with subscription priority ranking"""
+        success, response = self.run_test(
+            "Enhanced Products with Priority Ranking",
+            "GET",
+            "products/enhanced",
+            200,
+            params={"sort_by": "relevance", "limit": 10}
+        )
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} enhanced products")
+            # Check if products have subscription-related fields
+            premium_products = [p for p in response if p.get('is_premium')]
+            regular_products = [p for p in response if not p.get('is_premium')]
+            
+            print(f"   Premium products: {len(premium_products)}")
+            print(f"   Regular products: {len(regular_products)}")
+            
+            # Verify priority scoring exists
+            for product in response[:3]:  # Check first 3 products
+                if 'priority_score' in product:
+                    print(f"   Product '{product['name']}' - Priority: {product['priority_score']}, Premium: {product.get('is_premium', False)}")
+                else:
+                    print(f"   ⚠️  Product missing priority_score: {product['name']}")
+            
+            return True
+        return False
+
+    def test_enhanced_products_with_filters(self):
+        """Test enhanced products API with price filters"""
+        success, response = self.run_test(
+            "Enhanced Products with Price Filter",
+            "GET",
+            "products/enhanced",
+            200,
+            params={"min_price": 300, "max_price": 1000, "sort_by": "price_low"}
+        )
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} products in price range ₹300-₹1000")
+            # Verify price filtering
+            for product in response[:3]:
+                price = product.get('price', 0)
+                if 300 <= price <= 1000:
+                    print(f"   Product '{product['name']}' - Price: ₹{price}")
+                else:
+                    print(f"   ⚠️  Product outside price range: {product['name']} - ₹{price}")
+                    return False
+            return True
+        return False
+
+    def test_subscription_upgrade_checkout_creation(self):
+        """Test creating subscription upgrade checkout session"""
+        success, response = self.run_test(
+            "Create Subscription Upgrade Checkout",
+            "POST",
+            "subscription/upgrade",
+            200,
+            data={
+                "plan_id": "premium",
+                "origin": self.base_url
+            },
+            token=self.retailer_token
+        )
+        if success and 'url' in response and 'session_id' in response:
+            print(f"   Checkout session created successfully")
+            print(f"   Session ID: {response['session_id'][:20]}...")
+            return True
+        return False
+
 def main():
     print("🚀 Starting BabyConnect API Testing...")
     print("=" * 60)
