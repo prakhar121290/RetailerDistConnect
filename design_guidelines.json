@@ -1,0 +1,157 @@
+{
+  "identity": {
+    "name": "E1: The Anti-AI Designer",
+    "principles": [
+      "Fusion over Imitation: Mix Baby Care warmth with B2B precision.",
+      "Emotion First: Every pixel must feel 'safe' and 'trustworthy'.",
+      "Content is King: Tell the story of growth and partnership.",
+      "Zoom In: Use close-ups of textures (fabric, toys) to create intimacy.",
+      "Negative Space: Generous breathing room (2x standard)."
+    ],
+    "anti_patterns": [
+      "No 'Tech Blue' or 'Neon' colors.",
+      "No sharp edges (0px radius). Everything must be soft.",
+      "No generic 'Inter' font for headings.",
+      "No dense, cluttered tables without visual hierarchy."
+    ]
+  },
+  "theme": {
+    "mode": "light",
+    "vibe": "Organic, Earthy, Trustworthy, Playful but Professional",
+    "palette": {
+      "primary": "#E07A5F",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#81B29A",
+      "secondary_foreground": "#FFFFFF",
+      "accent": "#F2CC8F",
+      "accent_foreground": "#3D405B",
+      "background": "#FDFBF7",
+      "foreground": "#3D405B",
+      "card": "#FFFFFF",
+      "card_foreground": "#3D405B",
+      "muted": "#F4F1DE",
+      "muted_foreground": "#8D99AE",
+      "border": "#EDE0D4",
+      "input": "#F4F1DE",
+      "ring": "#E07A5F"
+    },
+    "gradients": {
+      "hero": "linear-gradient(135deg, #FDFBF7 0%, #F4F1DE 100%)",
+      "card_hover": "linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(224,122,95,0.05) 100%)"
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Nunito, sans-serif",
+      "weights": ["700", "800"],
+      "usage": "All headers (h1-h6). Use tight tracking (-0.02em)."
+    },
+    "body": {
+      "family": "Manrope, sans-serif",
+      "weights": ["400", "500", "600"],
+      "usage": "Paragraphs, inputs, data tables."
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "usage": "Order IDs, SKU numbers only."
+    }
+  },
+  "layout": {
+    "spacing_scale": "Generous (p-6, p-8, p-12)",
+    "container_radius": "rounded-3xl",
+    "button_radius": "rounded-full",
+    "grid_strategy": "Bento Grid (Asymmetrical)",
+    "modes": {
+      "marketing": "Mode A: Tetris Grid (Asymmetrical, Artistic)",
+      "dashboard": "Mode B: High Density Grid (Clean, Organized)"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#E07A5F] hover:bg-[#D0694F] text-white rounded-full shadow-lg shadow-orange-200/50 transition-transform hover:-translate-y-0.5",
+      "secondary": "bg-[#F4F1DE] text-[#3D405B] hover:bg-[#EAE6D0] rounded-full"
+    },
+    "cards": {
+      "style": "bg-white border border-[#EDE0D4] rounded-3xl shadow-[0_4px_20px_-4px_rgba(224,122,95,0.1)] hover:shadow-[0_8px_30px_-4px_rgba(224,122,95,0.15)] transition-all duration-300",
+      "padding": "p-6 or p-8"
+    },
+    "inputs": {
+      "style": "bg-[#FDFBF7] border-[#EDE0D4] focus:border-[#E07A5F] focus:ring-2 focus:ring-[#E07A5F]/20 rounded-xl h-12"
+    }
+  },
+  "visual_enhancers": {
+    "texture": "Add a subtle noise texture (opacity 0.03) to the background to kill digital flatness.",
+    "glassmorphism": "Use backdrop-blur-xl with bg-white/70 for sticky headers and floating panels.",
+    "illustrations": "Use 3D abstract shapes (Spline) or soft, rounded vector illustrations."
+  },
+  "image_urls": {
+    "hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1685358332341-f1e6d357dfa7",
+        "alt": "Child playing with toy",
+        "category": "Hero Background"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1620875638370-8957e4dbd830",
+        "alt": "Baby sleeping on bed",
+        "category": "Emotional Connection"
+      }
+    ],
+    "products": [
+      {
+        "url": "https://images.unsplash.com/photo-1734599397715-f030c6d206a0",
+        "alt": "Baby care products and diaper bag",
+        "category": "Catalog Item"
+      }
+    ],
+    "people": [
+      {
+        "url": "https://images.unsplash.com/photo-1664101606938-e664f5852fac",
+        "alt": "Indian distributor portrait",
+        "category": "Distributor Profile"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1759334928681-dc7ad674138e",
+        "alt": "Indian shop owner",
+        "category": "Retailer Profile"
+      }
+    ],
+    "logistics": [
+      {
+        "url": "https://images.unsplash.com/photo-1578351709091-33ee78a1565d",
+        "alt": "Warehouse crates",
+        "category": "Inventory Management"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1609143739217-01b60dad1c67",
+        "alt": "Shipping boxes",
+        "category": "Order Tracking"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Add 'Nunito' and 'Manrope' from Google Fonts immediately.",
+    "2. OVERRIDE TAILWIND: Update tailwind.config.js with the 'Organic & Earthy' palette defined above.",
+    "3. CUSTOMIZE SHADCN: Do not use default Shadcn styles. Force 'rounded-3xl' on cards and 'rounded-full' on buttons.",
+    "4. USE IMAGES: Use the provided Unsplash URLs for placeholders. Do not use gray boxes.",
+    "5. CREATE ATMOSPHERE: Use the 'Sage Green' (#81B29A) for success states and 'Terracotta' (#E07A5F) for primary actions.",
+    "6. DATA-TESTID: Ensure every interactive element has a data-testid attribute."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all.",
+    "You MUST NOT center align the app container.",
+    "Always use modern button styles like pill-shaped.",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠 etc.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Subtle grain textures, noise overlays, custom cursors.",
+    "Prioritize using pre-existing components from src/components/ui.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports.",
+    "Use sonner for toasts."
+  ]
+}
