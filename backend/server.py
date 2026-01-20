@@ -356,6 +356,146 @@ async def get_products(skip: int = 0, limit: int = 50, category: Optional[str] =
     
     return products
 
+# Enhanced Products Route with Subscription Priority - MUST BE BEFORE {product_id} route
+@api_router.get("/products/enhanced", response_model=List[Dict[str, Any]])
+async def get_enhanced_products(
+    skip: int = 0, 
+    limit: int = 50, 
+    category: Optional[str] = None,
+    search: Optional[str] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    sort_by: Optional[str] = "relevance"  # relevance, price_low, price_high, newest
+):
+    # Build query
+    query = {"active": True}
+    if category:
+        query["category"] = category
+    if search:
+        query["$or"] = [
+            {"name": {"$regex": search, "$options": "i"}},
+            {"description": {"$regex": search, "$options": "i"}},
+            {"brand": {"$regex": search, "$options": "i"}}
+        ]
+    if min_price or max_price:
+        price_query = {}
+        if min_price:
+            price_query["$gte"] = min_price
+        if max_price:
+            price_query["$lte"] = max_price
+        query["price"] = price_query
+    
+    # Get products with distributor subscription info
+    pipeline = [
+        {"$match": query},
+        {"$lookup": {
+            "from": "users",
+            "localField": "distributor_id", 
+            "foreignField": "id",
+            "as": "distributor"
+        }},
+        {"$unwind": {
+            "$path": "$distributor",
+            "$preserveNullAndEmptyArrays": True
+        }},
+        {"$lookup": {
+            "from": "subscriptions",
+            "let": {"dist_id": {"$ifNull": ["$distributor.id", "$distributor_id"]}},
+            "pipeline": [
+                {"$match": {
+                    "$expr": {"$eq": ["$user_id", "$$dist_id"]},
+                    "status": "active"
+                }}
+            ],
+            "as": "subscription"
+        }},
+        {"$addFields": {
+            "priority_score": {
+                "$switch": {
+                    "branches": [
+                        {"case": {"$eq": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "enterprise"]}, "then": 100},
+                        {"case": {"$eq": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "premium"]}, "then": 50}
+                    ],
+                    "default": 0
+                }
+            },
+            "subscription_plan": {"$ifNull": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "free"]},
+            "is_premium": {"$ne": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, None]}
+        }}
+    ]
+    
+    # Add sorting
+    if sort_by == "price_low":
+        pipeline.append({"$sort": {"price": 1}})
+    elif sort_by == "price_high":
+        pipeline.append({"$sort": {"price": -1}})
+    elif sort_by == "newest":
+        pipeline.append({"$sort": {"created_at": -1}})
+    else:  # relevance - sort by subscription priority first
+        pipeline.append({"$sort": {"priority_score": -1, "created_at": -1}})
+    
+    # Add pagination
+    pipeline.extend([
+        {"$skip": skip},
+        {"$limit": limit},
+        {"$project": {
+            "id": 1,
+            "distributor_id": 1,
+            "name": 1,
+            "description": 1,
+            "category": 1,
+            "subcategory": 1,
+            "brand": 1,
+            "price": 1,
+            "min_order_quantity": 1,
+            "unit": 1,
+            "images": 1,
+            "stock_quantity": 1,
+            "created_at": 1,
+            "updated_at": 1,
+            "active": 1,
+            "priority_score": 1,
+            "subscription_plan": 1,
+            "is_premium": 1,
+            "distributor_name": {"$ifNull": ["$distributor.business_name", "Unknown Distributor"]},
+            "distributor_rating": {"$ifNull": ["$distributor.rating", 0]},
+            "distributor_verified": {"$ifNull": ["$distributor.verified", False]}
+        }}
+    ])
+    
+    try:
+        products = await db.products.aggregate(pipeline).to_list(limit)
+        
+        # Convert datetime strings back to datetime objects
+        for product in products:
+            if isinstance(product.get('created_at'), str):
+                product['created_at'] = datetime.fromisoformat(product['created_at'])
+            if isinstance(product.get('updated_at'), str):
+                product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+        
+        return products
+    except Exception as e:
+        logging.error(f"Enhanced products aggregation error: {str(e)}")
+        # Fallback to regular products if aggregation fails
+        products = await db.products.find(query, {"_id": 0}).skip(skip).limit(limit).to_list(limit)
+        
+        # Add default subscription fields
+        for product in products:
+            if isinstance(product.get('created_at'), str):
+                product['created_at'] = datetime.fromisoformat(product['created_at'])
+            if isinstance(product.get('updated_at'), str):
+                product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+            
+            # Add default subscription fields
+            product['priority_score'] = 0
+            product['subscription_plan'] = 'free'
+            product['is_premium'] = False
+            product['distributor_name'] = 'Unknown Distributor'
+            product['distributor_rating'] = 0
+            product['distributor_verified'] = False
+        
+        return products
+
 @api_router.get("/products/{product_id}", response_model=Product)
 async def get_product(product_id: str):
     product = await db.products.find_one({"id": product_id, "active": True}, {"_id": 0})
