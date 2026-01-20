@@ -124,27 +124,64 @@ const Marketplace = ({ user, onLogout }) => {
   ];
 
   const ProductCard = ({ product }) => (
-    <Card className="card-elevated hover-lift group" data-testid={`product-${product.id}`}>
+    <Card className="card-elevated hover-lift group relative" data-testid={`product-${product.id}`}>
+      {/* Premium Badge */}
+      {product.is_premium && (
+        <div className="absolute top-3 left-3 z-10">
+          <Badge className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-yellow-900 border-0 shadow-md">
+            <Crown className="w-3 h-3 mr-1" />
+            {product.subscription_plan === 'enterprise' ? 'Top Seller' : 'Premium'}
+          </Badge>
+        </div>
+      )}
+      
       <div className="relative overflow-hidden rounded-t-3xl">
         <img 
           src={product.images?.[0] || 'https://images.unsplash.com/photo-1734599397715-f030c6d206a0?w=400&h=300&fit=crop'}
           alt={product.name}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        <div className="absolute top-3 left-3">
-          <Badge className="badge badge-primary">{product.category}</Badge>
-        </div>
-        <div className="absolute top-3 right-3">
+        <div className="absolute top-3 right-3 flex space-x-2">
           <div className="bg-white/90 backdrop-blur-sm rounded-full p-2">
             <Heart className="w-4 h-4 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
           </div>
+          <button
+            onClick={() => addToComparison(product)}
+            className="bg-white/90 backdrop-blur-sm rounded-full p-2 hover:bg-white transition-colors"
+            title="Add to comparison"
+            data-testid={`add-comparison-${product.id}`}
+          >
+            <Compare className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
+          </button>
+        </div>
+        <div className="absolute bottom-3 left-3">
+          <Badge className="badge badge-primary">{product.category}</Badge>
         </div>
       </div>
       
       <CardContent className="p-6 space-y-4">
         <div className="space-y-2">
-          <h3 className="font-heading text-lg font-semibold text-foreground line-clamp-2">{product.name}</h3>
+          <div className="flex items-start justify-between">
+            <h3 className="font-heading text-lg font-semibold text-foreground line-clamp-2 flex-1 pr-2">{product.name}</h3>
+            {product.distributor_verified && (
+              <Badge className="bg-secondary/10 text-secondary border-secondary/20 text-xs">
+                <BadgeIcon className="w-3 h-3 mr-1" />
+                Verified
+              </Badge>
+            )}
+          </div>
           <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
+          
+          {/* Distributor Info */}
+          <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+            <span>by {product.distributor_name}</span>
+            {product.distributor_rating && (
+              <div className="flex items-center space-x-1">
+                <Star className="w-3 h-3 text-yellow-500 fill-current" />
+                <span>{product.distributor_rating}</span>
+              </div>
+            )}
+          </div>
         </div>
         
         <div className="flex items-center justify-between">
@@ -168,10 +205,12 @@ const Marketplace = ({ user, onLogout }) => {
         </div>
         
         <div className="flex space-x-2 pt-2">
-          <Button size="sm" className="flex-1 btn-primary" data-testid={`view-product-${product.id}`}>
-            <Eye className="w-4 h-4 mr-2" />
-            View Details
-          </Button>
+          <Link to={`/product/${product.id}`} className="flex-1">
+            <Button size="sm" className="w-full btn-primary" data-testid={`view-product-${product.id}`}>
+              <Eye className="w-4 h-4 mr-2" />
+              View Details
+            </Button>
+          </Link>
           <Button size="sm" variant="outline" className="px-3">
             <MessageCircle className="w-4 h-4" />
           </Button>
