@@ -29,6 +29,7 @@ import Navbar from './Navbar';
 const Dashboard = ({ user, onLogout }) => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
