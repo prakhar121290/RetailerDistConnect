@@ -186,7 +186,14 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 disabled={loading}
                 data-testid="login-submit-btn"
               >
-                {loading ? 'Signing In...' : 'Sign In to Dashboard'}
+                {loading ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    <span>Signing In...</span>
+                  </div>
+                ) : (
+                  'Sign In to Dashboard'
+                )}
               </Button>
             </form>
           </TabsContent>
