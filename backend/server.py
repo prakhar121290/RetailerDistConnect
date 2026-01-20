@@ -339,8 +339,11 @@ async def get_distributors(skip: int = 0, limit: int = 20, city: Optional[str] =
 
 # Messaging Routes
 @api_router.post("/messages", response_model=Message)
-async def send_message(message: Message, current_user: dict = Depends(get_current_user)):
-    message.sender_id = current_user["id"]
+async def send_message(message_data: MessageCreate, current_user: dict = Depends(get_current_user)):
+    message = Message(
+        sender_id=current_user["id"],
+        **message_data.model_dump()
+    )
     
     doc = message.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
