@@ -200,7 +200,7 @@ const Marketplace = ({ user, onLogout }) => {
     return () => clearTimeout(delayedSearch);
   }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -238,7 +238,7 @@ const Marketplace = ({ user, onLogout }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
 
   const addToComparison = (product) => {
     if (comparison.find(p => p.id === product.id)) {
