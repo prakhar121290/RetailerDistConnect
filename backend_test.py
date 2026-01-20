@@ -491,11 +491,28 @@ def main():
     print("-" * 30)
     test_results.append(("Retailer Login", tester.test_retailer_login()))
     test_results.append(("Distributor Login", tester.test_distributor_login()))
+    test_results.append(("Premium Distributor Login", tester.test_premium_distributor_login()))
+    test_results.append(("Enterprise Distributor Login", tester.test_enterprise_distributor_login()))
     test_results.append(("Auth Me (Retailer)", tester.test_auth_me_retailer()))
     test_results.append(("Auth Me (Distributor)", tester.test_auth_me_distributor()))
     test_results.append(("Invalid Login", tester.test_invalid_login()))
     test_results.append(("Unauthorized Access", tester.test_unauthorized_access()))
     test_results.append(("User Registration", tester.test_registration_new_user()))
+    
+    # Subscription Tests
+    print("\n👑 SUBSCRIPTION TESTS")
+    print("-" * 25)
+    test_results.append(("Get Subscription Plans", tester.test_get_subscription_plans()))
+    test_results.append(("Current Subscription (Free)", tester.test_get_current_subscription_free_user()))
+    test_results.append(("Current Subscription (Premium)", tester.test_get_current_subscription_premium_user()))
+    test_results.append(("Current Subscription (Enterprise)", tester.test_get_current_subscription_enterprise_user()))
+    test_results.append(("Subscription Upgrade Checkout", tester.test_subscription_upgrade_checkout_creation()))
+    
+    # Enhanced Product Tests
+    print("\n🔥 ENHANCED PRODUCT TESTS")
+    print("-" * 30)
+    test_results.append(("Enhanced Products Priority", tester.test_enhanced_products_priority_ranking()))
+    test_results.append(("Enhanced Products Filters", tester.test_enhanced_products_with_filters()))
     
     # Product Tests
     print("\n📦 PRODUCT TESTS")
