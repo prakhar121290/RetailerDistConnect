@@ -137,6 +137,30 @@ function App() {
                 <Navigate to="/" replace />
             } 
           />
+          <Route 
+            path="/subscription" 
+            element={
+              user ? 
+                <SubscriptionPlans user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/subscription/success" 
+            element={
+              user ? 
+                <PaymentSuccess user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/subscription/cancel" 
+            element={
+              user ? 
+                <PaymentCancel user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
         </Routes>
       </BrowserRouter>
 
