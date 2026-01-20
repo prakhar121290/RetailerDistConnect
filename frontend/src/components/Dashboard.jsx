@@ -38,11 +38,13 @@ const Dashboard = ({ user, onLogout }) => {
 
   const fetchDashboardStats = async () => {
     try {
+      setError(null);
       const response = await axios.get('/dashboard/stats');
       setStats(response.data);
     } catch (error) {
-      toast.error('Failed to load dashboard stats');
       console.error('Dashboard stats error:', error);
+      setError('Failed to load dashboard statistics. Please try again later.');
+      toast.error('Failed to load dashboard stats');
     } finally {
       setLoading(false);
     }
