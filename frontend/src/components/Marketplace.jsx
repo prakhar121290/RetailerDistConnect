@@ -40,8 +40,12 @@ const Marketplace = ({ user, onLogout }) => {
   const [showComparison, setShowComparison] = useState(false);
 
   useEffect(() => {
-    fetchData();
-  }, [activeTab, selectedCategory, selectedCity]);
+    const delayedSearch = setTimeout(() => {
+      fetchData();
+    }, 300); // Debounce search
+    
+    return () => clearTimeout(delayedSearch);
+  }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
 
   const fetchData = async () => {
     setLoading(true);
