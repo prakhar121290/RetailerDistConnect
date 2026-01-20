@@ -15,6 +15,7 @@ import Messages from "@/components/Messages";
 import Profile from "@/components/Profile";
 import PaymentSuccess from "@/components/PaymentSuccess";
 import PaymentCancel from "@/components/PaymentCancel";
+import SubscriptionPlans from "@/components/SubscriptionPlans";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
