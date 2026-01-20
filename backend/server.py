@@ -439,6 +439,7 @@ async def get_enhanced_products(
         {"$skip": skip},
         {"$limit": limit},
         {"$project": {
+            "_id": 0,  # Exclude ObjectId
             "id": 1,
             "distributor_id": 1,
             "name": 1,
