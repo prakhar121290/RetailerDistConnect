@@ -862,9 +862,9 @@ async def get_enhanced_products(
             "priority_score": 1,
             "subscription_plan": 1,
             "is_premium": 1,
-            "distributor_name": "$distributor.business_name",
-            "distributor_rating": "$distributor.rating",
-            "distributor_verified": "$distributor.verified"
+            "distributor_name": {"$ifNull": ["$distributor.business_name", "Unknown Distributor"]},
+            "distributor_rating": {"$ifNull": ["$distributor.rating", 0]},
+            "distributor_verified": {"$ifNull": ["$distributor.verified", False]}
         }}
     ])
     
