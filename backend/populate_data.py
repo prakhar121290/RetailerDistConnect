@@ -120,6 +120,32 @@ async def populate_dummy_data():
     await db.users.insert_many(all_users)
     print(f"Inserted {len(all_users)} users")
     
+    # Create sample subscription for premium distributor
+    premium_subscription = {
+        "id": "sub_001",
+        "user_id": "dist_001",  # Rajesh Kumar gets premium
+        "plan_id": "premium",
+        "status": "active",
+        "start_date": datetime.now(timezone.utc).isoformat(),
+        "end_date": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+        "payment_status": "paid",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    enterprise_subscription = {
+        "id": "sub_002", 
+        "user_id": "dist_002",  # Priya Sharma gets enterprise
+        "plan_id": "enterprise",
+        "status": "active",
+        "start_date": datetime.now(timezone.utc).isoformat(),
+        "end_date": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+        "payment_status": "paid",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.subscriptions.insert_many([premium_subscription, enterprise_subscription])
+    print("Inserted subscription data")
+    
     # Sample products
     products = [
         {
