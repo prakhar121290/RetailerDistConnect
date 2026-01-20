@@ -59,7 +59,7 @@ const ProductCard = ({ product, addToComparison }) => (
           title="Add to comparison"
           data-testid={`add-comparison-${product.id}`}
         >
-          <Compare className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
+          <GitCompare className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
         </button>
       </div>
       <div className="absolute bottom-3 left-3">
