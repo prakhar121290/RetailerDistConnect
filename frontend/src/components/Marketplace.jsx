@@ -375,7 +375,7 @@ const Marketplace = ({ user, onLogout }) => {
                       product.brand.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map((product) => (
-                      <ProductCard key={product.id} product={product} />
+                      <ProductCard key={product.id} product={product} addToComparison={addToComparison} />
                     ))
                   }
                 </div>
