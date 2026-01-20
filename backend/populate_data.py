@@ -31,7 +31,7 @@ async def populate_dummy_data():
             "state": "Maharashtra",
             "pincode": "400001",
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "profile_image": None,
+            "profile_image": "https://api.dicebear.com/7.x/adventurer/svg?seed=rajesh-kumar&backgroundColor=b6e2d3,a7f3d0&clothingColor=3b82f6,1e40af&eyesColor=059669&hairColor=0f172a&mouth=smile&skinColor=ddd6fe",
             "rating": 4.8,
             "total_reviews": 156,
             "verified": True,
