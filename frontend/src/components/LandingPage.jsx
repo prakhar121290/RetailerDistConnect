@@ -386,7 +386,7 @@ const LandingPage = ({ onGetStarted }) => {
               <span className="font-heading text-xl font-bold">BabyConnect</span>
             </div>
             <p className="text-background/80">
-              © 2024 BabyConnect. Building better baby care businesses.
+              © 2026 BabyConnect. Building better baby care businesses.
             </p>
           </div>
         </div>
