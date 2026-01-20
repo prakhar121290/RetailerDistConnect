@@ -485,6 +485,119 @@ const Marketplace = ({ user, onLogout }) => {
           </Tabs>
         </div>
       </main>
+
+      {/* Comparison Panel */}
+      {showComparison && comparison.length > 0 && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end justify-center p-4">
+          <div className="bg-background rounded-t-3xl w-full max-w-6xl max-h-[80vh] overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-border">
+              <div className="flex items-center justify-between">
+                <h3 className="font-heading text-xl font-bold text-foreground">
+                  Product Comparison ({comparison.length}/3)
+                </h3>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    onClick={clearComparison}
+                    variant="outline"
+                    size="sm"
+                    className="text-muted-foreground"
+                  >
+                    Clear All
+                  </Button>
+                  <Button
+                    onClick={() => setShowComparison(false)}
+                    variant="ghost"
+                    size="sm"
+                    className="p-2"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-6 overflow-y-auto max-h-[60vh]">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {comparison.map((product) => (
+                  <div key={product.id} className="relative">
+                    <Button
+                      onClick={() => removeFromComparison(product.id)}
+                      variant="ghost"
+                      size="sm"
+                      className="absolute top-2 right-2 z-10 p-1 h-auto bg-white/90 hover:bg-white"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                    
+                    <Card className="card-elevated">
+                      <div className="relative overflow-hidden rounded-t-3xl">
+                        <img 
+                          src={product.images?.[0] || 'https://images.unsplash.com/photo-1734599397715-f030c6d206a0?w=400&h=300&fit=crop'}
+                          alt={product.name}
+                          className="w-full h-32 object-cover"
+                        />
+                        {product.is_premium && (
+                          <div className="absolute top-2 left-2">
+                            <Badge className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-yellow-900 border-0 text-xs">
+                              <Crown className="w-3 h-3 mr-1" />
+                              Premium
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <CardContent className="p-4 space-y-3">
+                        <div>
+                          <h4 className="font-semibold text-sm line-clamp-2 mb-1">{product.name}</h4>
+                          <p className="text-xs text-muted-foreground">by {product.distributor_name}</p>
+                        </div>
+                        
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Price:</span>
+                            <span className="font-semibold text-primary">₹{product.price?.toLocaleString('en-IN')}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Category:</span>
+                            <span>{product.category}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Brand:</span>
+                            <span>{product.brand}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Min Order:</span>
+                            <span>{product.min_order_quantity} {product.unit}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Stock:</span>
+                            <span>{product.stock_quantity} units</span>
+                          </div>
+                          {product.distributor_rating && (
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Distributor:</span>
+                              <div className="flex items-center space-x-1">
+                                <Star className="w-3 h-3 text-yellow-500 fill-current" />
+                                <span>{product.distributor_rating}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <Link to={`/product/${product.id}`} className="block">
+                          <Button size="sm" className="w-full btn-primary text-xs">
+                            View Details
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
