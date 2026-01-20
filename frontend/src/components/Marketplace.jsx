@@ -198,7 +198,7 @@ const Marketplace = ({ user, onLogout }) => {
     }, 300); // Debounce search
     
     return () => clearTimeout(delayedSearch);
-  }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
+  }, [fetchData]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
