@@ -799,10 +799,13 @@ async def get_enhanced_products(
             "foreignField": "id",
             "as": "distributor"
         }},
-        {"$unwind": "$distributor"},
+        {"$unwind": {
+            "$path": "$distributor",
+            "$preserveNullAndEmptyArrays": True
+        }},
         {"$lookup": {
             "from": "subscriptions",
-            "let": {"dist_id": "$distributor.id"},
+            "let": {"dist_id": {"$ifNull": ["$distributor.id", "$distributor_id"]}},
             "pipeline": [
                 {"$match": {
                     "$expr": {"$eq": ["$user_id", "$$dist_id"]},
@@ -821,7 +824,7 @@ async def get_enhanced_products(
                     "default": 0
                 }
             },
-            "subscription_plan": {"$arrayElemAt": ["$subscription.plan_id", 0]},
+            "subscription_plan": {"$ifNull": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "free"]},
             "is_premium": {"$ne": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, None]}
         }}
     ]
