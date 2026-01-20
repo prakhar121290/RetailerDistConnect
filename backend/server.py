@@ -204,7 +204,50 @@ class Order(BaseModel):
     payment_status: str = "pending"  # pending, paid, failed
     payment_session_id: Optional[str] = None
 
-class PaymentTransaction(BaseModel):
+# Subscription Models
+class SubscriptionPlan(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str  # "Free", "Premium", "Enterprise"
+    price: float  # Monthly price in INR
+    features: List[str]
+    max_products: Optional[int] = None  # For distributors
+    priority_score: int = 0  # Higher score = higher in search results
+    analytics_access: bool = False
+    bulk_order_tools: bool = False
+    dedicated_support: bool = False
+    custom_branding: bool = False
+
+class UserSubscription(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    plan_id: str
+    status: str = "active"  # active, expired, cancelled, pending
+    start_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    end_date: datetime
+    payment_status: str = "paid"  # paid, pending, failed
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BulkOffer(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    distributor_id: str
+    product_id: str
+    min_quantity: int
+    discount_percentage: float
+    special_price: Optional[float] = None
+    valid_until: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    active: bool = True
+
+class ProductComparison(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    product_ids: List[str]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: Optional[str] = None  # User can name their comparison
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     session_id: str
