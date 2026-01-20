@@ -67,7 +67,7 @@ async def populate_dummy_data():
             "state": "Gujarat",
             "pincode": "380015",
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "profile_image": None,
+            "profile_image": "https://api.dicebear.com/7.x/adventurer/svg?seed=suresh-patel&backgroundColor=e0e7ff,c7d2fe&clothingColor=7c3aed,5b21b6&eyesColor=1f2937&hairColor=374151&mouth=smile&skinColor=f3e8ff",
             "rating": 4.7,
             "total_reviews": 89,
             "verified": True,
