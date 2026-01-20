@@ -27,8 +27,8 @@ const Marketplace = ({ user, onLogout }) => {
   const [distributors, setDistributors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedCity, setSelectedCity] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCity, setSelectedCity] = useState('all');
   const [activeTab, setActiveTab] = useState('products');
 
   useEffect(() => {
