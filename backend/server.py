@@ -395,8 +395,8 @@ async def get_enhanced_products(
             "as": "distributor"
         }},
         {"$unwind": {
-            "$path": "$distributor",
-            "$preserveNullAndEmptyArrays": True
+            "path": "$distributor",
+            "preserveNullAndEmptyArrays": True
         }},
         {"$lookup": {
             "from": "subscriptions",
