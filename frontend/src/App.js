@@ -161,6 +161,7 @@ function App() {
         }}
       />
     </div>
+    </ErrorBoundary>
   );
 }
 
