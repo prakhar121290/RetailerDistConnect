@@ -248,13 +248,17 @@ class ProductComparison(BaseModel):
     product_ids: List[str]
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     name: Optional[str] = None  # User can name their comparison
+
+class PaymentTransaction(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     session_id: str
     order_id: Optional[str] = None
+    subscription_id: Optional[str] = None  # For subscription payments
     user_id: str
     amount: float
     currency: str = "inr"
+    payment_type: str = "order"  # order, subscription
     payment_status: str = "pending"  # pending, paid, failed, expired
     metadata: Optional[Dict[str, Any]] = {}
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
