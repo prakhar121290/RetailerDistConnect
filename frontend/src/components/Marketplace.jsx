@@ -307,12 +307,23 @@ const Marketplace = ({ user, onLogout }) => {
 
             <TabsContent value="distributors" className="space-y-6">
               {loading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="animate-pulse">
-                      <div className="bg-muted rounded-3xl h-48"></div>
-                    </div>
-                  ))}
+                <div className="text-center py-12 space-y-4">
+                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto"></div>
+                  <p className="text-muted-foreground animate-pulse">Loading distributors...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-12 space-y-4">
+                  <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
+                    <AlertCircle className="w-8 h-8 text-destructive" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-heading text-xl font-bold text-foreground">Unable to Load Distributors</h3>
+                    <p className="text-muted-foreground max-w-md mx-auto">{error}</p>
+                    <Button onClick={fetchData} className="btn-primary mt-4">
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Try Again
+                    </Button>
+                  </div>
                 </div>
               ) : distributors.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
