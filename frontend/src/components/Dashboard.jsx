@@ -187,7 +187,33 @@ const Dashboard = ({ user, onLogout }) => {
       <div className="min-h-screen bg-background">
         <Navbar user={user} onLogout={onLogout} currentPage="dashboard" />
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+          <div className="text-center space-y-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto"></div>
+            <p className="text-muted-foreground animate-pulse">Loading your dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar user={user} onLogout={onLogout} currentPage="dashboard" />
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center space-y-4">
+            <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto">
+              <AlertCircle className="w-8 h-8 text-destructive" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-heading text-xl font-bold text-foreground">Unable to Load Dashboard</h2>
+              <p className="text-muted-foreground max-w-md">{error}</p>
+              <Button onClick={fetchDashboardStats} className="btn-primary mt-4">
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Try Again
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     );
