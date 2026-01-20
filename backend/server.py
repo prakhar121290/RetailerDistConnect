@@ -558,7 +558,354 @@ async def stripe_webhook(request: Request):
         logging.error(f"Webhook error: {str(e)}")
         return {"status": "error"}
 
-# Dashboard Analytics
+# Subscription Routes
+@api_router.get("/subscription/plans")
+async def get_subscription_plans():
+    plans = [
+        {
+            "id": "free",
+            "name": "Free",
+            "price": 0,
+            "duration": "Forever",
+            "features": [
+                "Basic listing in marketplace",
+                "Standard search placement", 
+                "Basic messaging",
+                "Up to 10 products (distributors)",
+                "Email support"
+            ],
+            "max_products": 10,
+            "priority_score": 0,
+            "analytics_access": False,
+            "bulk_order_tools": False,
+            "dedicated_support": False,
+            "popular": False,
+            "color": "muted"
+        },
+        {
+            "id": "premium",
+            "name": "Premium",
+            "price": 2999,
+            "duration": "per month", 
+            "features": [
+                "Priority placement in search results",
+                "Advanced analytics & insights",
+                "Bulk order management tools",
+                "Up to 100 products (distributors)",
+                "Priority email support",
+                "Deal comparison tools",
+                "Custom promotional badges"
+            ],
+            "max_products": 100,
+            "priority_score": 50,
+            "analytics_access": True,
+            "bulk_order_tools": True,
+            "dedicated_support": False,
+            "popular": True,
+            "color": "primary"
+        },
+        {
+            "id": "enterprise",
+            "name": "Enterprise", 
+            "price": 7999,
+            "duration": "per month",
+            "features": [
+                "Top placement in all searches",
+                "Advanced analytics & custom reports",
+                "Dedicated account manager",
+                "Unlimited products",
+                "24/7 phone & chat support",
+                "Custom integrations",
+                "White-label options",
+                "API access for bulk operations"
+            ],
+            "max_products": None,
+            "priority_score": 100,
+            "analytics_access": True,
+            "bulk_order_tools": True,
+            "dedicated_support": True,
+            "popular": False,
+            "color": "secondary"
+        }
+    ]
+    return plans
+
+@api_router.get("/subscription/current")
+async def get_current_subscription(current_user: dict = Depends(get_current_user)):
+    # Check if user has active subscription
+    subscription = await db.subscriptions.find_one({
+        "user_id": current_user["id"],
+        "status": "active"
+    }, {"_id": 0})
+    
+    if not subscription:
+        return {
+            "plan_id": "free",
+            "plan_name": "Free",
+            "status": "active",
+            "expires_at": None,
+            "features": ["Basic listing", "Standard search placement"]
+        }
+    
+    return subscription
+
+@api_router.post("/subscription/upgrade")
+async def create_subscription_checkout(request: Request, current_user: dict = Depends(get_current_user)):
+    try:
+        body = await request.json()
+        plan_id = body.get("plan_id")
+        
+        if not plan_id or plan_id == "free":
+            raise HTTPException(status_code=400, detail="Invalid plan selected")
+        
+        # Get plan details
+        plans = {
+            "premium": {"name": "Premium", "price": 2999},
+            "enterprise": {"name": "Enterprise", "price": 7999}
+        }
+        
+        plan = plans.get(plan_id)
+        if not plan:
+            raise HTTPException(status_code=400, detail="Plan not found")
+        
+        # Get frontend origin from request
+        origin = body.get("origin") or str(request.base_url).rstrip("/")
+        
+        # Create checkout session for subscription
+        host_url = str(request.base_url)
+        webhook_url = f"{host_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+        
+        checkout_request = CheckoutSessionRequest(
+            amount=plan["price"],
+            currency="inr",
+            success_url=f"{origin}/subscription/success?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url=f"{origin}/subscription/cancel",
+            metadata={
+                "user_id": current_user["id"],
+                "plan_id": plan_id,
+                "plan_name": plan["name"],
+                "subscription": "true"
+            }
+        )
+        
+        session = await stripe_checkout.create_checkout_session(checkout_request)
+        
+        # Store payment transaction for subscription
+        payment_transaction = PaymentTransaction(
+            session_id=session.session_id,
+            user_id=current_user["id"],
+            amount=plan["price"],
+            payment_type="subscription",
+            metadata={
+                "plan_id": plan_id,
+                "plan_name": plan["name"],
+                "stripe_session_id": session.session_id
+            }
+        )
+        
+        doc = payment_transaction.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        
+        await db.payment_transactions.insert_one(doc)
+        
+        return {"url": session.url, "session_id": session.session_id}
+        
+    except Exception as e:
+        logging.error(f"Subscription checkout error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create subscription checkout")
+
+@api_router.get("/subscription/success/{session_id}")
+async def subscription_success(session_id: str, current_user: dict = Depends(get_current_user)):
+    try:
+        # Get payment details
+        payment = await db.payment_transactions.find_one({
+            "session_id": session_id,
+            "user_id": current_user["id"],
+            "payment_type": "subscription"
+        }, {"_id": 0})
+        
+        if not payment:
+            raise HTTPException(status_code=404, detail="Payment not found")
+        
+        if payment["payment_status"] == "paid":
+            # Create subscription record
+            plan_id = payment["metadata"]["plan_id"]
+            subscription = UserSubscription(
+                user_id=current_user["id"],
+                plan_id=plan_id,
+                end_date=datetime.now(timezone.utc) + timedelta(days=30),  # Monthly subscription
+                payment_status="paid"
+            )
+            
+            # Cancel any existing subscription
+            await db.subscriptions.update_many(
+                {"user_id": current_user["id"]},
+                {"$set": {"status": "cancelled"}}
+            )
+            
+            # Insert new subscription
+            doc = subscription.model_dump()
+            doc['start_date'] = doc['start_date'].isoformat()
+            doc['end_date'] = doc['end_date'].isoformat()
+            doc['created_at'] = doc['created_at'].isoformat()
+            
+            await db.subscriptions.insert_one(doc)
+            
+            return {"status": "success", "plan": plan_id, "message": "Subscription activated successfully"}
+        
+        return {"status": "pending", "message": "Payment is being processed"}
+        
+    except Exception as e:
+        logging.error(f"Subscription success error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to process subscription")
+
+# Enhanced Products Route with Subscription Priority
+@api_router.get("/products/enhanced", response_model=List[Dict[str, Any]])
+async def get_enhanced_products(
+    skip: int = 0, 
+    limit: int = 50, 
+    category: Optional[str] = None,
+    search: Optional[str] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    sort_by: Optional[str] = "relevance"  # relevance, price_low, price_high, newest
+):
+    # Build query
+    query = {"active": True}
+    if category:
+        query["category"] = category
+    if search:
+        query["$or"] = [
+            {"name": {"$regex": search, "$options": "i"}},
+            {"description": {"$regex": search, "$options": "i"}},
+            {"brand": {"$regex": search, "$options": "i"}}
+        ]
+    if min_price or max_price:
+        price_query = {}
+        if min_price:
+            price_query["$gte"] = min_price
+        if max_price:
+            price_query["$lte"] = max_price
+        query["price"] = price_query
+    
+    # Get products with distributor subscription info
+    pipeline = [
+        {"$match": query},
+        {"$lookup": {
+            "from": "users",
+            "localField": "distributor_id", 
+            "foreignField": "id",
+            "as": "distributor"
+        }},
+        {"$unwind": "$distributor"},
+        {"$lookup": {
+            "from": "subscriptions",
+            "let": {"dist_id": "$distributor.id"},
+            "pipeline": [
+                {"$match": {
+                    "$expr": {"$eq": ["$user_id", "$$dist_id"]},
+                    "status": "active"
+                }}
+            ],
+            "as": "subscription"
+        }},
+        {"$addFields": {
+            "priority_score": {
+                "$switch": {
+                    "branches": [
+                        {"case": {"$eq": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "enterprise"]}, "then": 100},
+                        {"case": {"$eq": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, "premium"]}, "then": 50}
+                    ],
+                    "default": 0
+                }
+            },
+            "subscription_plan": {"$arrayElemAt": ["$subscription.plan_id", 0]},
+            "is_premium": {"$ne": [{"$arrayElemAt": ["$subscription.plan_id", 0]}, None]}
+        }}
+    ]
+    
+    # Add sorting
+    if sort_by == "price_low":
+        pipeline.append({"$sort": {"price": 1}})
+    elif sort_by == "price_high":
+        pipeline.append({"$sort": {"price": -1}})
+    elif sort_by == "newest":
+        pipeline.append({"$sort": {"created_at": -1}})
+    else:  # relevance - sort by subscription priority first
+        pipeline.append({"$sort": {"priority_score": -1, "created_at": -1}})
+    
+    # Add pagination
+    pipeline.extend([
+        {"$skip": skip},
+        {"$limit": limit},
+        {"$project": {
+            "id": 1,
+            "distributor_id": 1,
+            "name": 1,
+            "description": 1,
+            "category": 1,
+            "subcategory": 1,
+            "brand": 1,
+            "price": 1,
+            "min_order_quantity": 1,
+            "unit": 1,
+            "images": 1,
+            "stock_quantity": 1,
+            "created_at": 1,
+            "updated_at": 1,
+            "active": 1,
+            "priority_score": 1,
+            "subscription_plan": 1,
+            "is_premium": 1,
+            "distributor_name": "$distributor.business_name",
+            "distributor_rating": "$distributor.rating",
+            "distributor_verified": "$distributor.verified"
+        }}
+    ])
+    
+    products = await db.products.aggregate(pipeline).to_list(limit)
+    
+    # Convert datetime strings back to datetime objects
+    for product in products:
+        if isinstance(product.get('created_at'), str):
+            product['created_at'] = datetime.fromisoformat(product['created_at'])
+        if isinstance(product.get('updated_at'), str):
+            product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+    
+    return products
+
+# Bulk Offers Routes
+@api_router.post("/bulk-offers", response_model=BulkOffer)
+async def create_bulk_offer(offer: BulkOffer, current_user: dict = Depends(get_current_user)):
+    if current_user["user_type"] != "distributor":
+        raise HTTPException(status_code=403, detail="Only distributors can create bulk offers")
+    
+    offer.distributor_id = current_user["id"]
+    
+    doc = offer.model_dump()
+    doc['valid_until'] = doc['valid_until'].isoformat()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.bulk_offers.insert_one(doc)
+    return offer
+
+@api_router.get("/bulk-offers/{product_id}")
+async def get_bulk_offers(product_id: str):
+    offers = await db.bulk_offers.find({
+        "product_id": product_id,
+        "active": True,
+        "valid_until": {"$gte": datetime.now(timezone.utc).isoformat()}
+    }, {"_id": 0}).to_list(10)
+    
+    for offer in offers:
+        if isinstance(offer['valid_until'], str):
+            offer['valid_until'] = datetime.fromisoformat(offer['valid_until'])
+        if isinstance(offer['created_at'], str):
+            offer['created_at'] = datetime.fromisoformat(offer['created_at'])
+    
+    return offers
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     if current_user["user_type"] == "retailer":
