@@ -48,13 +48,21 @@ const Marketplace = ({ user, onLogout }) => {
     setError(null);
     try {
       if (activeTab === 'products') {
-        const response = await axios.get('/products', {
-          params: {
-            category: selectedCategory !== 'all' ? selectedCategory : undefined,
-            skip: 0,
-            limit: 50
-          }
-        });
+        // Use enhanced products API with subscription priority
+        const params = {
+          category: selectedCategory !== 'all' ? selectedCategory : undefined,
+          search: searchTerm || undefined,
+          min_price: priceRange.min || undefined,
+          max_price: priceRange.max || undefined,
+          sort_by: sortBy,
+          skip: 0,
+          limit: 50
+        };
+        
+        // Remove undefined params
+        Object.keys(params).forEach(key => params[key] === undefined && delete params[key]);
+        
+        const response = await axios.get('/products/enhanced', { params });
         setProducts(response.data);
       } else {
         const response = await axios.get('/distributors', {
