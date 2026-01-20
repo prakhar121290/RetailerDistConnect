@@ -50,7 +50,7 @@ const Marketplace = ({ user, onLogout }) => {
       } else {
         const response = await axios.get('/distributors', {
           params: {
-            city: selectedCity || undefined,
+            city: selectedCity !== 'all' ? selectedCity : undefined,
             skip: 0,
             limit: 20
           }
