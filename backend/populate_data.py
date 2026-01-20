@@ -89,7 +89,7 @@ async def populate_dummy_data():
             "state": "Delhi",
             "pincode": "110024",
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "profile_image": None,
+            "profile_image": "https://api.dicebear.com/7.x/adventurer/svg?seed=anita-singh&backgroundColor=f1c2b0,fdbcb4&clothingColor=d084c0,f59e0b&eyesColor=6366f1&hairColor=0f172a&mouth=happy&skinColor=f3d2c1",
             "rating": 4.6,
             "total_reviews": 45,
             "verified": True,
