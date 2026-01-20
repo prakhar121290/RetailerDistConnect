@@ -19,7 +19,8 @@ import {
   LogOut,
   Settings,
   Bell,
-  Search
+  Search,
+  Crown
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
