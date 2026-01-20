@@ -35,7 +35,7 @@ async def populate_dummy_data():
             "rating": 4.8,
             "total_reviews": 156,
             "verified": True,
-            "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeVYCcZ5e0/0M0K6K"  # password: password123
+            "password": "$2b$12$Q5SmPvm/M/LDETSD.1cVZ.rqu9iryEf3b.Ya8gIX4NJRCtWoajHRG"  # password: password123
         },
         {
             "id": "dist_002",
@@ -53,7 +53,7 @@ async def populate_dummy_data():
             "rating": 4.9,
             "total_reviews": 203,
             "verified": True,
-            "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeVYCcZ5e0/0M0K6K"  # password: password123
+            "password": "$2b$12$Q5SmPvm/M/LDETSD.1cVZ.rqu9iryEf3b.Ya8gIX4NJRCtWoajHRG"  # password: password123
         },
         {
             "id": "dist_003",
@@ -71,7 +71,7 @@ async def populate_dummy_data():
             "rating": 4.7,
             "total_reviews": 89,
             "verified": True,
-            "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeVYCcZ5e0/0M0K6K"  # password: password123
+            "password": "$2b$12$Q5SmPvm/M/LDETSD.1cVZ.rqu9iryEf3b.Ya8gIX4NJRCtWoajHRG"  # password: password123
         }
     ]
     
@@ -93,7 +93,7 @@ async def populate_dummy_data():
             "rating": 4.6,
             "total_reviews": 45,
             "verified": True,
-            "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeVYCcZ5e0/0M0K6K"  # password: password123
+            "password": "$2b$12$Q5SmPvm/M/LDETSD.1cVZ.rqu9iryEf3b.Ya8gIX4NJRCtWoajHRG"  # password: password123
         },
         {
             "id": "ret_002",
@@ -111,7 +111,7 @@ async def populate_dummy_data():
             "rating": 4.8,
             "total_reviews": 67,
             "verified": True,
-            "password": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeVYCcZ5e0/0M0K6K"  # password: password123
+            "password": "$2b$12$Q5SmPvm/M/LDETSD.1cVZ.rqu9iryEf3b.Ya8gIX4NJRCtWoajHRG"  # password: password123
         }
     ]
     
