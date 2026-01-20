@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import "@/App.css";
 
 // Components
+import ErrorBoundary from "@/components/ErrorBoundary";
 import LandingPage from "@/components/LandingPage";
 import AuthModal from "@/components/AuthModal";
 import Dashboard from "@/components/Dashboard";
