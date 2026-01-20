@@ -20,7 +20,13 @@ import {
   SlidersHorizontal,
   Heart,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  Crown,
+  Badge as BadgeIcon,
+  Compare,
+  X,
+  Plus,
+  ArrowUpDown
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
