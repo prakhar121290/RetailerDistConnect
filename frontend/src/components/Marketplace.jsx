@@ -39,6 +39,7 @@ const Marketplace = ({ user, onLogout }) => {
 
   const fetchData = async () => {
     setLoading(true);
+    setError(null);
     try {
       if (activeTab === 'products') {
         const response = await axios.get('/products', {
@@ -60,8 +61,9 @@ const Marketplace = ({ user, onLogout }) => {
         setDistributors(response.data);
       }
     } catch (error) {
-      toast.error('Failed to load data');
       console.error('Fetch data error:', error);
+      setError(`Failed to load ${activeTab}. Please check your connection and try again.`);
+      toast.error(`Failed to load ${activeTab}`);
     } finally {
       setLoading(false);
     }
