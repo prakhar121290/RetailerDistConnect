@@ -49,7 +49,7 @@ async def populate_dummy_data():
             "state": "Delhi",
             "pincode": "110005",
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "profile_image": None,
+            "profile_image": "https://api.dicebear.com/7.x/adventurer/svg?seed=priya-sharma&backgroundColor=fde2e4,fad2e1&clothingColor=be185d,ec4899&eyesColor=7c3aed&hairColor=451a03&mouth=happy&skinColor=fed7aa",
             "rating": 4.9,
             "total_reviews": 203,
             "verified": True,
