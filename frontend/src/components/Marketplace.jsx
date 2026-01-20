@@ -236,9 +236,8 @@ const Marketplace = ({ user, onLogout }) => {
                     <SelectValue placeholder="All Cities" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Cities</SelectItem>
-                    {cities.map((city) => (
-                      <SelectItem key={city} value={city}>{city}</SelectItem>
+                    <SelectItem value="all">All Cities</SelectItem>
+                    {cities.map((city) => (\n                      <SelectItem key={city} value={city}>{city}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
