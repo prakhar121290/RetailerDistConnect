@@ -1,52 +1,163 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
+import { Toaster } from "sonner";
+import "@/App.css";
+
+// Components
+import LandingPage from "@/components/LandingPage";
+import AuthModal from "@/components/AuthModal";
+import Dashboard from "@/components/Dashboard";
+import Marketplace from "@/components/Marketplace";
+import ProductDetail from "@/components/ProductDetail";
+import Messages from "@/components/Messages";
+import Profile from "@/components/Profile";
+import PaymentSuccess from "@/components/PaymentSuccess";
+import PaymentCancel from "@/components/PaymentCancel";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+// Setup axios defaults
+axios.defaults.baseURL = API;
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showAuth, setShowAuth] = useState(false);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        const response = await axios.get('/auth/me');
+        setUser(response.data);
+      } catch (error) {
+        localStorage.removeItem('token');
+        delete axios.defaults.headers.common['Authorization'];
+      }
+    }
+    setLoading(false);
+  };
+
+  const handleLogin = (userData, token) => {
+    localStorage.setItem('token', token);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    setUser(userData);
+    setShowAuth(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    delete axios.defaults.headers.common['Authorization'];
+    setUser(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-hero-gradient flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="App">
+    <div className="App min-h-screen bg-background">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route 
+            path="/" 
+            element={
+              user ? 
+                <Navigate to="/dashboard" replace /> : 
+                <LandingPage onGetStarted={() => setShowAuth(true)} />
+            } 
+          />
+          <Route 
+            path="/dashboard" 
+            element={
+              user ? 
+                <Dashboard user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/marketplace" 
+            element={
+              user ? 
+                <Marketplace user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/product/:id" 
+            element={
+              user ? 
+                <ProductDetail user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/messages" 
+            element={
+              user ? 
+                <Messages user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/profile" 
+            element={
+              user ? 
+                <Profile user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/payment/success" 
+            element={
+              user ? 
+                <PaymentSuccess user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/payment/cancel" 
+            element={
+              user ? 
+                <PaymentCancel user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
         </Routes>
       </BrowserRouter>
+
+      {showAuth && (
+        <AuthModal 
+          isOpen={showAuth}
+          onClose={() => setShowAuth(false)}
+          onLogin={handleLogin}
+        />
+      )}
+
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: '#FFFFFF',
+            color: '#3D405B',
+            border: '1px solid #EDE0D4',
+            borderRadius: '1.5rem',
+            fontSize: '14px',
+            fontFamily: 'Manrope, sans-serif'
+          }
+        }}
+      />
     </div>
   );
 }

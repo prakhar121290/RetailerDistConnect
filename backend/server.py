@@ -1,14 +1,20 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, validator
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+import jwt
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+from twilio.rest import Client
+import json
 
 
 ROOT_DIR = Path(__file__).parent
@@ -19,52 +25,516 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+JWT_SECRET_KEY = "your-secret-key-change-in-production"
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRATION_TIME = timedelta(days=7)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+
+# Stripe Integration
+stripe_api_key = os.environ.get('STRIPE_API_KEY')
+
+# Twilio Integration (You'll need to set these up)
+twilio_account_sid = os.environ.get('TWILIO_ACCOUNT_SID')
+twilio_auth_token = os.environ.get('TWILIO_AUTH_TOKEN')
+twilio_client = Client(twilio_account_sid, twilio_auth_token) if twilio_account_sid else None
+
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="RetailConnect - Baby Care B2B Marketplace", version="1.0.0")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Helper Functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + JWT_EXPIRATION_TIME
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("user_id")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+
+# Models
+class UserBase(BaseModel):
+    email: str
+    name: str
+    phone: str
+    user_type: str  # "retailer" or "distributor"
+    business_name: str
+    address: str
+    city: str
+    state: str
+    pincode: str
+
+class UserCreate(UserBase):
+    password: str
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    email: str
+    name: str
+    phone: str
+    user_type: str
+    business_name: str
+    address: str
+    city: str
+    state: str
+    pincode: str
+    created_at: datetime
+    profile_image: Optional[str] = None
+    rating: Optional[float] = None
+    total_reviews: Optional[int] = 0
+    verified: Optional[bool] = False
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: UserResponse
+
+class Product(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    distributor_id: str
+    name: str
+    description: str
+    category: str
+    subcategory: str
+    brand: str
+    price: float
+    min_order_quantity: int
+    unit: str
+    images: List[str] = []
+    stock_quantity: int
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    active: bool = True
+
+class ProductCreate(BaseModel):
+    name: str
+    description: str
+    category: str
+    subcategory: str
+    brand: str
+    price: float
+    min_order_quantity: int
+    unit: str
+    images: List[str] = []
+    stock_quantity: int
+
+class Deal(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    distributor_id: str
+    product_id: str
+    title: str
+    description: str
+    discount_percentage: float
+    original_price: float
+    deal_price: float
+    min_quantity: int
+    valid_until: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    active: bool = True
+
+class Message(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    sender_id: str
+    receiver_id: str
+    content: str
+    message_type: str = "text"  # text, offer, order_update
+    metadata: Optional[Dict[str, Any]] = {}
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    read: bool = False
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class Review(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    reviewer_id: str
+    reviewee_id: str
+    rating: int  # 1-5
+    comment: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Order(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    retailer_id: str
+    distributor_id: str
+    products: List[Dict[str, Any]]  # [{product_id, quantity, price}]
+    total_amount: float
+    status: str = "pending"  # pending, confirmed, shipped, delivered, cancelled
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    payment_status: str = "pending"  # pending, paid, failed
+    payment_session_id: Optional[str] = None
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class PaymentTransaction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    session_id: str
+    order_id: Optional[str] = None
+    user_id: str
+    amount: float
+    currency: str = "inr"
+    payment_status: str = "pending"  # pending, paid, failed, expired
+    metadata: Optional[Dict[str, Any]] = {}
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Auth Routes
+@api_router.post("/auth/register", response_model=UserResponse)
+async def register(user: UserCreate):
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
+    # Hash password and create user
+    hashed_password = hash_password(user.password)
+    user_dict = user.model_dump()
+    user_dict.pop("password")
+    
+    new_user = UserResponse(
+        id=str(uuid.uuid4()),
+        created_at=datetime.now(timezone.utc),
+        **user_dict
+    )
+    
+    # Store in database
+    doc = new_user.model_dump()
+    doc['password'] = hashed_password
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.users.insert_one(doc)
+    return new_user
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(form_data: LoginRequest):
+    # Find user
+    user = await db.users.find_one({"email": form_data.email}, {"_id": 0})
+    if not user or not verify_password(form_data.password, user["password"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password"
+        )
+    
+    # Create access token
+    access_token = create_access_token({"user_id": user["id"]})
+    
+    # Convert datetime string back to datetime object for response
+    if isinstance(user['created_at'], str):
+        user['created_at'] = datetime.fromisoformat(user['created_at'])
+    
+    user_response = UserResponse(**{k: v for k, v in user.items() if k != "password"})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user=user_response
+    )
+
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+    if isinstance(current_user['created_at'], str):
+        current_user['created_at'] = datetime.fromisoformat(current_user['created_at'])
+    return UserResponse(**{k: v for k, v in current_user.items() if k != "password"})
+
+# Product Routes
+@api_router.post("/products", response_model=Product)
+async def create_product(product: ProductCreate, current_user: dict = Depends(get_current_user)):
+    if current_user["user_type"] != "distributor":
+        raise HTTPException(status_code=403, detail="Only distributors can create products")
+    
+    new_product = Product(
+        distributor_id=current_user["id"],
+        **product.model_dump()
+    )
+    
+    doc = new_product.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    await db.products.insert_one(doc)
+    return new_product
+
+@api_router.get("/products", response_model=List[Product])
+async def get_products(skip: int = 0, limit: int = 50, category: Optional[str] = None):
+    query = {"active": True}
+    if category:
+        query["category"] = category
+    
+    products = await db.products.find(query, {"_id": 0}).skip(skip).limit(limit).to_list(limit)
+    
+    for product in products:
+        if isinstance(product['created_at'], str):
+            product['created_at'] = datetime.fromisoformat(product['created_at'])
+        if isinstance(product['updated_at'], str):
+            product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+    
+    return products
+
+@api_router.get("/products/{product_id}", response_model=Product)
+async def get_product(product_id: str):
+    product = await db.products.find_one({"id": product_id, "active": True}, {"_id": 0})
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    if isinstance(product['created_at'], str):
+        product['created_at'] = datetime.fromisoformat(product['created_at'])
+    if isinstance(product['updated_at'], str):
+        product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+    
+    return product
+
+# Distributor Routes
+@api_router.get("/distributors", response_model=List[UserResponse])
+async def get_distributors(skip: int = 0, limit: int = 20, city: Optional[str] = None):
+    query = {"user_type": "distributor"}
+    if city:
+        query["city"] = city
+    
+    distributors = await db.users.find(query, {"_id": 0, "password": 0}).skip(skip).limit(limit).to_list(limit)
+    
+    for distributor in distributors:
+        if isinstance(distributor['created_at'], str):
+            distributor['created_at'] = datetime.fromisoformat(distributor['created_at'])
+    
+    return distributors
+
+# Messaging Routes
+@api_router.post("/messages", response_model=Message)
+async def send_message(message: Message, current_user: dict = Depends(get_current_user)):
+    message.sender_id = current_user["id"]
+    
+    doc = message.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.messages.insert_one(doc)
+    
+    # TODO: Send SMS notification if configured
+    
+    return message
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/messages/{conversation_id}")
+async def get_messages(conversation_id: str, current_user: dict = Depends(get_current_user)):
+    # conversation_id format: "user1_id-user2_id" (sorted)
+    user_ids = conversation_id.split("-")
+    if current_user["id"] not in user_ids:
+        raise HTTPException(status_code=403, detail="Not authorized to view this conversation")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    messages = await db.messages.find({
+        "$or": [
+            {"sender_id": user_ids[0], "receiver_id": user_ids[1]},
+            {"sender_id": user_ids[1], "receiver_id": user_ids[0]}
+        ]
+    }, {"_id": 0}).sort("timestamp", 1).to_list(1000)
     
-    return status_checks
+    for message in messages:
+        if isinstance(message['timestamp'], str):
+            message['timestamp'] = datetime.fromisoformat(message['timestamp'])
+    
+    return messages
+
+# Payment Routes
+@api_router.post("/payments/checkout")
+async def create_checkout_session(request: Request, current_user: dict = Depends(get_current_user)):
+    try:
+        body = await request.json()
+        order_id = body.get("order_id")
+        
+        if not order_id:
+            raise HTTPException(status_code=400, detail="Order ID is required")
+        
+        # Get order details
+        order = await db.orders.find_one({"id": order_id, "retailer_id": current_user["id"]}, {"_id": 0})
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+        
+        # Get frontend origin from request
+        origin = body.get("origin") or str(request.base_url).rstrip("/")
+        
+        # Create checkout session
+        host_url = str(request.base_url)
+        webhook_url = f"{host_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+        
+        checkout_request = CheckoutSessionRequest(
+            amount=order["total_amount"],
+            currency="inr",
+            success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url=f"{origin}/payment/cancel",
+            metadata={
+                "order_id": order_id,
+                "user_id": current_user["id"],
+                "user_type": current_user["user_type"]
+            }
+        )
+        
+        session = await stripe_checkout.create_checkout_session(checkout_request)
+        
+        # Store payment transaction
+        payment_transaction = PaymentTransaction(
+            session_id=session.session_id,
+            order_id=order_id,
+            user_id=current_user["id"],
+            amount=order["total_amount"],
+            metadata={
+                "order_id": order_id,
+                "stripe_session_id": session.session_id
+            }
+        )
+        
+        doc = payment_transaction.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        
+        await db.payment_transactions.insert_one(doc)
+        
+        # Update order with payment session
+        await db.orders.update_one(
+            {"id": order_id},
+            {"$set": {"payment_session_id": session.session_id}}
+        )
+        
+        return {"url": session.url, "session_id": session.session_id}
+        
+    except Exception as e:
+        logging.error(f"Payment creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to create payment session")
+
+@api_router.get("/payments/status/{session_id}")
+async def get_payment_status(session_id: str, current_user: dict = Depends(get_current_user)):
+    try:
+        # Initialize stripe checkout
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url="")
+        
+        # Get checkout status
+        status_response = await stripe_checkout.get_checkout_status(session_id)
+        
+        # Update payment transaction
+        payment_update = {
+            "payment_status": "paid" if status_response.payment_status == "paid" else "failed",
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.payment_transactions.update_one(
+            {"session_id": session_id},
+            {"$set": payment_update}
+        )
+        
+        # If payment successful, update order status
+        if status_response.payment_status == "paid":
+            await db.orders.update_one(
+                {"payment_session_id": session_id},
+                {"$set": {"payment_status": "paid", "status": "confirmed"}}
+            )
+        
+        return {
+            "status": status_response.status,
+            "payment_status": status_response.payment_status,
+            "amount": status_response.amount_total,
+            "currency": status_response.currency
+        }
+        
+    except Exception as e:
+        logging.error(f"Payment status error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get payment status")
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    try:
+        body = await request.body()
+        signature = request.headers.get("stripe-signature")
+        
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url="")
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        # Process webhook event
+        if webhook_response.event_type in ["checkout.session.completed", "payment_intent.succeeded"]:
+            # Update payment status
+            await db.payment_transactions.update_one(
+                {"session_id": webhook_response.session_id},
+                {"$set": {
+                    "payment_status": "paid",
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+            
+            # Update order status
+            await db.orders.update_one(
+                {"payment_session_id": webhook_response.session_id},
+                {"$set": {"payment_status": "paid", "status": "confirmed"}}
+            )
+        
+        return {"status": "success"}
+        
+    except Exception as e:
+        logging.error(f"Webhook error: {str(e)}")
+        return {"status": "error"}
+
+# Dashboard Analytics
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
+    if current_user["user_type"] == "retailer":
+        # Retailer stats
+        total_orders = await db.orders.count_documents({"retailer_id": current_user["id"]})
+        pending_orders = await db.orders.count_documents({"retailer_id": current_user["id"], "status": "pending"})
+        total_spent = await db.orders.aggregate([
+            {"$match": {"retailer_id": current_user["id"], "payment_status": "paid"}},
+            {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}
+        ]).to_list(1)
+        
+        return {
+            "total_orders": total_orders,
+            "pending_orders": pending_orders,
+            "total_spent": total_spent[0]["total"] if total_spent else 0,
+            "user_type": "retailer"
+        }
+    
+    else:  # distributor
+        total_products = await db.products.count_documents({"distributor_id": current_user["id"], "active": True})
+        total_orders = await db.orders.count_documents({"distributor_id": current_user["id"]})
+        total_revenue = await db.orders.aggregate([
+            {"$match": {"distributor_id": current_user["id"], "payment_status": "paid"}},
+            {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}
+        ]).to_list(1)
+        
+        return {
+            "total_products": total_products,
+            "total_orders": total_orders,
+            "total_revenue": total_revenue[0]["total"] if total_revenue else 0,
+            "user_type": "distributor"
+        }
 
 # Include the router in the main app
 app.include_router(api_router)
