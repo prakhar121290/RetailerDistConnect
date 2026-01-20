@@ -868,16 +868,38 @@ async def get_enhanced_products(
         }}
     ])
     
-    products = await db.products.aggregate(pipeline).to_list(limit)
-    
-    # Convert datetime strings back to datetime objects
-    for product in products:
-        if isinstance(product.get('created_at'), str):
-            product['created_at'] = datetime.fromisoformat(product['created_at'])
-        if isinstance(product.get('updated_at'), str):
-            product['updated_at'] = datetime.fromisoformat(product['updated_at'])
-    
-    return products
+    try:
+        products = await db.products.aggregate(pipeline).to_list(limit)
+        
+        # Convert datetime strings back to datetime objects
+        for product in products:
+            if isinstance(product.get('created_at'), str):
+                product['created_at'] = datetime.fromisoformat(product['created_at'])
+            if isinstance(product.get('updated_at'), str):
+                product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+        
+        return products
+    except Exception as e:
+        logging.error(f"Enhanced products aggregation error: {str(e)}")
+        # Fallback to regular products if aggregation fails
+        products = await db.products.find(query, {"_id": 0}).skip(skip).limit(limit).to_list(limit)
+        
+        # Add default subscription fields
+        for product in products:
+            if isinstance(product.get('created_at'), str):
+                product['created_at'] = datetime.fromisoformat(product['created_at'])
+            if isinstance(product.get('updated_at'), str):
+                product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+            
+            # Add default subscription fields
+            product['priority_score'] = 0
+            product['subscription_plan'] = 'free'
+            product['is_premium'] = False
+            product['distributor_name'] = 'Unknown Distributor'
+            product['distributor_rating'] = 0
+            product['distributor_verified'] = False
+        
+        return products
 
 # Bulk Offers Routes
 @api_router.post("/bulk-offers", response_model=BulkOffer)
