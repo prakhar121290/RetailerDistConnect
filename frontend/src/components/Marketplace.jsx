@@ -17,7 +17,8 @@ import {
   ShoppingCart,
   Eye,
   MessageCircle,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Heart
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
