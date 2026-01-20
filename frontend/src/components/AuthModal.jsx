@@ -103,7 +103,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0" data-testid="auth-modal">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0" data-testid="auth-modal" aria-describedby="auth-modal-description">
         <DialogHeader className="pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
@@ -124,7 +124,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               <X className="w-5 h-5" />
             </Button>
           </div>
-          <p className="text-muted-foreground">
+          <p id="auth-modal-description" className="text-muted-foreground">
             {activeTab === 'login' 
               ? 'Sign in to access your dashboard and connect with business partners.'
               : 'Join India\'s leading baby care B2B marketplace and grow your business.'
