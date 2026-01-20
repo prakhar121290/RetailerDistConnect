@@ -379,7 +379,7 @@ const Marketplace = ({ user, onLogout }) => {
                       className="flex items-center space-x-2"
                       data-testid="toggle-comparison-btn"
                     >
-                      <Compare className="w-4 h-4" />
+                      <GitCompare className="w-4 h-4" />
                       <span>Compare ({comparison.length})</span>
                     </Button>
                   )}
