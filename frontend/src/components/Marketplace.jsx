@@ -34,6 +34,10 @@ const Marketplace = ({ user, onLogout }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedCity, setSelectedCity] = useState('all');
   const [activeTab, setActiveTab] = useState('products');
+  const [sortBy, setSortBy] = useState('relevance');
+  const [priceRange, setPriceRange] = useState({ min: '', max: '' });
+  const [comparison, setComparison] = useState([]);
+  const [showComparison, setShowComparison] = useState(false);
 
   useEffect(() => {
     fetchData();
