@@ -299,7 +299,7 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src="https://images.unsplash.com/photo-1664101606938-e664f5852fac?w=100&h=100&fit=crop&crop=face" 
+                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=distributor-male&backgroundColor=b6e2d3,a7f3d0&clothingColor=3b82f6,1e40af&eyesColor=059669&hairColor=0f172a,374151&mouth=smile&skinColor=ddd6fe`}
                     alt="Distributor testimonial"
                     className="w-12 h-12 rounded-full"
                   />
