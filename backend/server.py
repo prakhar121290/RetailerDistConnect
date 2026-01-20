@@ -165,6 +165,12 @@ class Deal(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     active: bool = True
 
+class MessageCreate(BaseModel):
+    receiver_id: str
+    content: str
+    message_type: str = "text"  # text, offer, order_update
+    metadata: Optional[Dict[str, Any]] = {}
+
 class Message(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
