@@ -68,9 +68,10 @@ function App() {
   }
 
   return (
-    <div className="App min-h-screen bg-background">
-      <BrowserRouter>
-        <Routes>
+    <ErrorBoundary>
+      <div className="App min-h-screen bg-background">
+        <BrowserRouter>
+          <Routes>
           <Route 
             path="/" 
             element={
