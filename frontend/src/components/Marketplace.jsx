@@ -23,7 +23,7 @@ import {
   RefreshCw,
   Crown,
   Badge as BadgeIcon,
-  Compare,
+  GitCompare,
   X,
   Plus,
   ArrowUpDown
