@@ -416,7 +416,14 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 disabled={loading}
                 data-testid="register-submit-btn"
               >
-                {loading ? 'Creating Account...' : `Create ${userType === 'retailer' ? 'Retailer' : 'Distributor'} Account`}
+                {loading ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    <span>Creating Account...</span>
+                  </div>
+                ) : (
+                  `Create ${userType === 'retailer' ? 'Retailer' : 'Distributor'} Account`
+                )}
               </Button>
             </form>
           </TabsContent>
