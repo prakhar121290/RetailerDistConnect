@@ -449,9 +449,9 @@ const Profile = ({ user, onLogout }) => {
                           <SelectTrigger className="input-field" data-testid="edit-state-select">
                             <SelectValue placeholder="Select state" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="z-[60]">
                             {indianStates.map((state) => (
-                              <SelectItem key={state} value={state}>{state}</SelectItem>
+                              <SelectItem key={state} value={state} className="cursor-pointer">{state}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
