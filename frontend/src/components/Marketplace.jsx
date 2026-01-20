@@ -114,6 +114,8 @@ const Marketplace = ({ user, onLogout }) => {
     setComparison([]);
     setShowComparison(false);
   };
+
+  const categories = [
     'Baby Food', 'Diapers', 'Baby Care', 'Toys', 'Clothing', 'Feeding', 'Health & Safety', 'Baby Gear'
   ];
 
