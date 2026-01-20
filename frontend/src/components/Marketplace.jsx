@@ -18,7 +18,9 @@ import {
   Eye,
   MessageCircle,
   SlidersHorizontal,
-  Heart
+  Heart,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
