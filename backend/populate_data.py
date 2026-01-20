@@ -107,7 +107,7 @@ async def populate_dummy_data():
             "state": "Karnataka",
             "pincode": "560034",
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "profile_image": None,
+            "profile_image": "https://api.dicebear.com/7.x/adventurer/svg?seed=vinay-gupta&backgroundColor=dbeafe,bfdbfe&clothingColor=2563eb,1d4ed8&eyesColor=059669&hairColor=1f2937&mouth=smile&skinColor=e0e7ff",
             "rating": 4.8,
             "total_reviews": 67,
             "verified": True,
