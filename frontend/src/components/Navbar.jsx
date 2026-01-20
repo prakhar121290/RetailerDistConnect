@@ -30,6 +30,7 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
     { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag, path: '/marketplace' },
     { id: 'messages', label: 'Messages', icon: MessageCircle, path: '/messages' },
+    { id: 'subscription', label: 'Upgrade', icon: Crown, path: '/subscription' },
   ];
 
   const getInitials = (name) => {
