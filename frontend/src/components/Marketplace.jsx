@@ -41,7 +41,7 @@ const Marketplace = ({ user, onLogout }) => {
       if (activeTab === 'products') {
         const response = await axios.get('/products', {
           params: {
-            category: selectedCategory || undefined,
+            category: selectedCategory !== 'all' ? selectedCategory : undefined,
             skip: 0,
             limit: 50
           }
