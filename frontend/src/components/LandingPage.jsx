@@ -448,7 +448,7 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop&crop=face"
+                    src="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=100&h=100&fit=crop&crop=face"
                     alt="Priya Sharma - Baby Care Retailer"
                     className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20"
                   />
@@ -472,7 +472,7 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=face"
                     alt="Rajesh Kumar - Baby Products Distributor"
                     className="w-12 h-12 rounded-full object-cover ring-2 ring-secondary/20"
                   />
@@ -496,7 +496,7 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=face"
+                    src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop&crop=face"
                     alt="Sneha Patel - Retail Chain Owner"
                     className="w-12 h-12 rounded-full object-cover ring-2 ring-accent/20"
                   />
