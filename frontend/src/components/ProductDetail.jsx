@@ -417,6 +417,15 @@ const ProductDetail = ({ user, onLogout, token }) => {
               )}
             </div>
           </div>
+
+          {/* Product Reviews Section */}
+          <div className="mt-8">
+            <ProductReviews 
+              productId={id} 
+              token={token} 
+              canReview={user?.user_type === 'retailer'}
+            />
+          </div>
         </div>
       </main>
     </div>
