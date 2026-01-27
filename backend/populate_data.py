@@ -354,6 +354,95 @@ async def populate_dummy_data():
     await db.orders.insert_many(sample_orders)
     print(f"Inserted {len(sample_orders)} sample orders")
     
+    # Add sample product reviews
+    await db.product_reviews.delete_many({})
+    
+    sample_reviews = [
+        {
+            "id": "review_001",
+            "product_id": "prod_001",
+            "user_id": "ret_001",
+            "rating": 5,
+            "title": "Excellent quality formula",
+            "comment": "This organic baby formula is exactly what we were looking for. Our baby loves it and digests it well. The price is competitive and delivery was quick.",
+            "verified_purchase": True,
+            "helpful_count": 12,
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=10))
+        },
+        {
+            "id": "review_002",
+            "product_id": "prod_001",
+            "user_id": "ret_002",
+            "rating": 4,
+            "title": "Good product, slightly expensive",
+            "comment": "Quality is top-notch and babies seem to like it. Packaging could be better for bulk orders. Would recommend for premium stores.",
+            "verified_purchase": True,
+            "helpful_count": 8,
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=5))
+        },
+        {
+            "id": "review_003",
+            "product_id": "prod_002",
+            "user_id": "ret_001",
+            "rating": 5,
+            "title": "Best diapers for sensitive skin",
+            "comment": "These ultra-soft diapers are perfect for babies with sensitive skin. No rashes at all. Customers keep coming back for these!",
+            "verified_purchase": True,
+            "helpful_count": 15,
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=7))
+        },
+        {
+            "id": "review_004",
+            "product_id": "prod_003",
+            "user_id": "ret_002",
+            "rating": 4,
+            "title": "Great wipes, good value",
+            "comment": "These wipes are thick and moist. Good for the price. Only minor complaint is the packaging sometimes tears easily.",
+            "verified_purchase": False,
+            "helpful_count": 5,
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=3))
+        },
+        {
+            "id": "review_005",
+            "product_id": "prod_005",
+            "user_id": "ret_001",
+            "rating": 5,
+            "title": "Parents love this oil!",
+            "comment": "The coconut & almond combination is perfect. Light fragrance and absorbs well. Our best-selling massage oil for babies.",
+            "verified_purchase": True,
+            "helpful_count": 20,
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=14))
+        }
+    ]
+    
+    await db.product_reviews.insert_many(sample_reviews)
+    print(f"Inserted {len(sample_reviews)} sample reviews")
+    
+    # Update products with average ratings
+    for product_id in ["prod_001", "prod_002", "prod_003", "prod_005"]:
+        reviews = await db.product_reviews.find({"product_id": product_id}).to_list(100)
+        if reviews:
+            avg_rating = sum(r["rating"] for r in reviews) / len(reviews)
+            await db.products.update_one(
+                {"id": product_id},
+                {"$set": {"average_rating": round(avg_rating, 1), "total_reviews": len(reviews)}}
+            )
+    
+    # Update order status_history for tracking demo
+    await db.orders.update_one(
+        {"id": "order_002"},
+        {"$set": {
+            "status_history": [
+                {"status": "pending", "timestamp": (datetime.now(timezone.utc) - timedelta(days=3)), "note": "Order placed", "location": "Mumbai"},
+                {"status": "confirmed", "timestamp": (datetime.now(timezone.utc) - timedelta(days=2, hours=12)), "note": "Order confirmed by distributor", "location": "Mumbai"},
+                {"status": "processing", "timestamp": (datetime.now(timezone.utc) - timedelta(days=2)), "note": "Packing your order", "location": "Delhi Warehouse"},
+                {"status": "shipped", "timestamp": (datetime.now(timezone.utc) - timedelta(days=1)), "note": "Shipped via BlueDart", "location": "Delhi"}
+            ],
+            "tracking_number": "BD123456789",
+            "estimated_delivery": (datetime.now(timezone.utc) + timedelta(days=2))
+        }}
+    )
+    
     print("✅ Dummy data population completed!")
     print("\nTest login credentials:")
     print("=======================")
