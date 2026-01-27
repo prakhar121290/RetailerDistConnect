@@ -965,6 +965,216 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
             "user_type": "distributor"
         }
 
+# Quick Reorder Feature
+@api_router.get("/orders/history")
+async def get_order_history(
+    limit: int = 10,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get user's order history for quick reorder"""
+    if current_user["user_type"] != "retailer":
+        raise HTTPException(status_code=403, detail="Only retailers can view order history")
+    
+    orders = await db.orders.find(
+        {"retailer_id": current_user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(limit).to_list(limit)
+    
+    # Enrich orders with product and distributor details
+    enriched_orders = []
+    for order in orders:
+        # Get distributor info
+        distributor = await db.users.find_one(
+            {"id": order["distributor_id"]},
+            {"_id": 0, "id": 1, "business_name": 1, "name": 1}
+        )
+        
+        # Get product details for each item
+        enriched_products = []
+        for item in order.get("products", []):
+            product = await db.products.find_one(
+                {"id": item["product_id"]},
+                {"_id": 0, "id": 1, "name": 1, "images": 1, "category": 1, "brand": 1, "price": 1, "active": 1}
+            )
+            if product:
+                enriched_products.append({
+                    **item,
+                    "product_name": product.get("name", "Unknown Product"),
+                    "product_image": product.get("images", [""])[0] if product.get("images") else "",
+                    "category": product.get("category", ""),
+                    "brand": product.get("brand", ""),
+                    "current_price": product.get("price", item["price"]),
+                    "is_available": product.get("active", False)
+                })
+            else:
+                enriched_products.append({
+                    **item,
+                    "product_name": "Product Unavailable",
+                    "product_image": "",
+                    "is_available": False
+                })
+        
+        # Convert datetime to string for JSON serialization
+        created_at = order.get("created_at")
+        if isinstance(created_at, datetime):
+            created_at = created_at.isoformat()
+        
+        enriched_orders.append({
+            "id": order["id"],
+            "distributor": distributor,
+            "products": enriched_products,
+            "total_amount": order["total_amount"],
+            "status": order["status"],
+            "payment_status": order["payment_status"],
+            "created_at": created_at
+        })
+    
+    return enriched_orders
+
+@api_router.post("/orders/quick-reorder/{order_id}")
+async def quick_reorder(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new order based on a previous order"""
+    if current_user["user_type"] != "retailer":
+        raise HTTPException(status_code=403, detail="Only retailers can place orders")
+    
+    # Get original order
+    original_order = await db.orders.find_one(
+        {"id": order_id, "retailer_id": current_user["id"]},
+        {"_id": 0}
+    )
+    
+    if not original_order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Verify products are still available and get current prices
+    new_products = []
+    total_amount = 0
+    unavailable_products = []
+    
+    for item in original_order.get("products", []):
+        product = await db.products.find_one(
+            {"id": item["product_id"], "active": True},
+            {"_id": 0}
+        )
+        
+        if product:
+            # Use current price
+            item_total = product["price"] * item["quantity"]
+            new_products.append({
+                "product_id": item["product_id"],
+                "quantity": item["quantity"],
+                "price": product["price"]
+            })
+            total_amount += item_total
+        else:
+            unavailable_products.append(item["product_id"])
+    
+    if not new_products:
+        raise HTTPException(
+            status_code=400, 
+            detail="None of the products from the original order are available"
+        )
+    
+    # Create new order
+    new_order = {
+        "id": str(uuid.uuid4()),
+        "retailer_id": current_user["id"],
+        "distributor_id": original_order["distributor_id"],
+        "products": new_products,
+        "total_amount": total_amount,
+        "status": "pending",
+        "payment_status": "pending",
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
+        "reorder_from": order_id
+    }
+    
+    await db.orders.insert_one(new_order)
+    
+    # Get distributor name for response
+    distributor = await db.users.find_one(
+        {"id": original_order["distributor_id"]},
+        {"_id": 0, "business_name": 1}
+    )
+    
+    return {
+        "message": "Order placed successfully",
+        "order_id": new_order["id"],
+        "total_amount": total_amount,
+        "items_count": len(new_products),
+        "unavailable_products": unavailable_products,
+        "distributor_name": distributor.get("business_name", "Unknown") if distributor else "Unknown"
+    }
+
+class OrderCreateRequest(BaseModel):
+    distributor_id: str
+    products: List[Dict[str, Any]]  # [{product_id, quantity}]
+
+@api_router.post("/orders/create")
+async def create_order(
+    order_data: OrderCreateRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new order"""
+    if current_user["user_type"] != "retailer":
+        raise HTTPException(status_code=403, detail="Only retailers can place orders")
+    
+    # Verify distributor exists
+    distributor = await db.users.find_one(
+        {"id": order_data.distributor_id, "user_type": "distributor"},
+        {"_id": 0}
+    )
+    if not distributor:
+        raise HTTPException(status_code=404, detail="Distributor not found")
+    
+    # Calculate total and validate products
+    order_products = []
+    total_amount = 0
+    
+    for item in order_data.products:
+        product = await db.products.find_one(
+            {"id": item["product_id"], "active": True, "distributor_id": order_data.distributor_id},
+            {"_id": 0}
+        )
+        if not product:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Product {item['product_id']} not found or not available from this distributor"
+            )
+        
+        item_total = product["price"] * item["quantity"]
+        order_products.append({
+            "product_id": item["product_id"],
+            "quantity": item["quantity"],
+            "price": product["price"]
+        })
+        total_amount += item_total
+    
+    # Create order
+    new_order = {
+        "id": str(uuid.uuid4()),
+        "retailer_id": current_user["id"],
+        "distributor_id": order_data.distributor_id,
+        "products": order_products,
+        "total_amount": total_amount,
+        "status": "pending",
+        "payment_status": "pending",
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.orders.insert_one(new_order)
+    
+    return {
+        "message": "Order created successfully",
+        "order_id": new_order["id"],
+        "total_amount": total_amount,
+        "items_count": len(order_products)
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
