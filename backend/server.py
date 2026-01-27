@@ -1943,7 +1943,7 @@ async def create_order_checkout(
         
         return {
             "order_id": order_id,
-            "checkout_url": session.checkout_url,
+            "checkout_url": session.url,
             "stripe_session_id": session.session_id,
             "total_amount": total_with_gst,
             "items_count": len(order_products)
