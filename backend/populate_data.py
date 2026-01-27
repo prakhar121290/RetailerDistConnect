@@ -290,6 +290,70 @@ async def populate_dummy_data():
     await db.products.insert_many(products)
     print(f"Inserted {len(products)} products")
     
+    # Clear and add sample orders for Quick Reorder feature
+    await db.orders.delete_many({})
+    
+    sample_orders = [
+        {
+            "id": "order_001",
+            "retailer_id": "ret_002",  # Vinay Gupta
+            "distributor_id": "dist_001",  # ABC Baby Products
+            "products": [
+                {"product_id": "prod_001", "quantity": 20, "price": 850.00},
+                {"product_id": "prod_002", "quantity": 50, "price": 399.00}
+            ],
+            "total_amount": 36950.00,
+            "status": "delivered",
+            "payment_status": "paid",
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=5)).isoformat(),
+            "updated_at": (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+        },
+        {
+            "id": "order_002",
+            "retailer_id": "ret_002",  # Vinay Gupta
+            "distributor_id": "dist_002",  # Premium Baby Care
+            "products": [
+                {"product_id": "prod_003", "quantity": 48, "price": 245.00},
+                {"product_id": "prod_004", "quantity": 10, "price": 1250.00}
+            ],
+            "total_amount": 24260.00,
+            "status": "shipped",
+            "payment_status": "paid",
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=2)).isoformat(),
+            "updated_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        },
+        {
+            "id": "order_003",
+            "retailer_id": "ret_002",  # Vinay Gupta
+            "distributor_id": "dist_003",  # Baby Care Hub
+            "products": [
+                {"product_id": "prod_005", "quantity": 24, "price": 899.00},
+                {"product_id": "prod_006", "quantity": 60, "price": 325.00}
+            ],
+            "total_amount": 41076.00,
+            "status": "pending",
+            "payment_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": "order_004",
+            "retailer_id": "ret_001",  # Anita Singh
+            "distributor_id": "dist_001",  # ABC Baby Products
+            "products": [
+                {"product_id": "prod_007", "quantity": 6, "price": 2450.00}
+            ],
+            "total_amount": 14700.00,
+            "status": "confirmed",
+            "payment_status": "paid",
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
+    await db.orders.insert_many(sample_orders)
+    print(f"Inserted {len(sample_orders)} sample orders")
+    
     print("✅ Dummy data population completed!")
     print("\nTest login credentials:")
     print("=======================")
