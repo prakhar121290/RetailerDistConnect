@@ -103,26 +103,15 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0 [&>button]:hidden" data-testid="auth-modal" aria-describedby="auth-modal-description">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0" data-testid="auth-modal" aria-describedby="auth-modal-description">
         <DialogHeader className="pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <Heart className="w-6 h-6 text-white" />
-              </div>
-              <DialogTitle className="font-heading text-xl sm:text-2xl font-bold text-foreground">
-                Welcome to BabyConnect
-              </DialogTitle>
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+              <Heart className="w-6 h-6 text-white" />
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 flex-shrink-0"
-              data-testid="close-modal-btn"
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            <DialogTitle className="font-heading text-xl sm:text-2xl font-bold text-foreground">
+              Welcome to BabyConnect
+            </DialogTitle>
           </div>
           <p id="auth-modal-description" className="text-sm sm:text-base text-muted-foreground mt-2">
             {activeTab === 'login' 
