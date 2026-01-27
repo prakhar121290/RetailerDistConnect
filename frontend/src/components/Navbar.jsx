@@ -20,7 +20,9 @@ import {
   Settings,
   Bell,
   Search,
-  Crown
+  Crown,
+  Package,
+  Truck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -30,6 +32,7 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
     { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag, path: '/marketplace' },
+    { id: 'orders', label: 'Orders', icon: Truck, path: '/orders' },
     { id: 'messages', label: 'Messages', icon: MessageCircle, path: '/messages' },
     { id: 'subscription', label: 'Upgrade', icon: Crown, path: '/subscription' },
   ];
