@@ -192,14 +192,6 @@ const Marketplace = ({ user, onLogout }) => {
   const [comparison, setComparison] = useState([]);
   const [showComparison, setShowComparison] = useState(false);
 
-  useEffect(() => {
-    const delayedSearch = setTimeout(() => {
-      fetchData();
-    }, 300); // Debounce search
-    
-    return () => clearTimeout(delayedSearch);
-  }, [fetchData]);
-
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
