@@ -232,11 +232,15 @@ class Order(BaseModel):
     distributor_id: str
     products: List[Dict[str, Any]]  # [{product_id, quantity, price}]
     total_amount: float
-    status: str = "pending"  # pending, confirmed, shipped, delivered, cancelled
+    status: str = "pending"  # pending, confirmed, processing, shipped, out_for_delivery, delivered, cancelled
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     payment_status: str = "pending"  # pending, paid, failed
     payment_session_id: Optional[str] = None
+    status_history: List[Dict[str, Any]] = []  # [{status, timestamp, note, location}]
+    tracking_number: Optional[str] = None
+    estimated_delivery: Optional[datetime] = None
+    shipping_address: Optional[str] = None
 
 # Subscription Models
 class SubscriptionPlan(BaseModel):
