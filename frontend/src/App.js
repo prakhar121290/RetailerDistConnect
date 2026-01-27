@@ -25,6 +25,7 @@ axios.defaults.baseURL = API;
 
 function App() {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAuth, setShowAuth] = useState(false);
 
@@ -33,12 +34,13 @@ function App() {
   }, []);
 
   const checkAuth = async () => {
-    const token = localStorage.getItem('token');
-    if (token) {
+    const storedToken = localStorage.getItem('token');
+    if (storedToken) {
       try {
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
         const response = await axios.get('/auth/me');
         setUser(response.data);
+        setToken(storedToken);
       } catch (error) {
         localStorage.removeItem('token');
         delete axios.defaults.headers.common['Authorization'];
@@ -47,10 +49,11 @@ function App() {
     setLoading(false);
   };
 
-  const handleLogin = (userData, token) => {
-    localStorage.setItem('token', token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  const handleLogin = (userData, newToken) => {
+    localStorage.setItem('token', newToken);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
     setUser(userData);
+    setToken(newToken);
     setShowAuth(false);
   };
 
@@ -58,6 +61,7 @@ function App() {
     localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];
     setUser(null);
+    setToken(null);
   };
 
   if (loading) {
