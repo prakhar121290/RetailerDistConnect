@@ -191,6 +191,40 @@ class Review(BaseModel):
     comment: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# Product Review Model
+class ProductReview(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    product_id: str
+    user_id: str
+    rating: int  # 1-5
+    title: str
+    comment: str
+    verified_purchase: bool = False
+    helpful_count: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ProductReviewCreate(BaseModel):
+    product_id: str
+    rating: int  # 1-5
+    title: str
+    comment: str
+
+# Wishlist Model
+class WishlistItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    product_id: str
+    added_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Order Status History Model
+class OrderStatusUpdate(BaseModel):
+    status: str
+    timestamp: datetime
+    note: Optional[str] = None
+    location: Optional[str] = None
+
 class Order(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
