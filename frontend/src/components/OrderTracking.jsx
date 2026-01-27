@@ -19,8 +19,11 @@ import {
   XCircle,
   ArrowRight,
   Box,
-  Home
+  Home,
+  FileText,
+  Download
 } from 'lucide-react';
+import Invoice from './Invoice';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
