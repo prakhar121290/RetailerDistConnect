@@ -31,7 +31,18 @@ import {
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 
-const ProductCard = ({ product, addToComparison }) => (
+const ProductCard = ({ product, addToComparison, onWishlistToggle, isInWishlist }) => {
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  
+  const handleWishlistClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setWishlistLoading(true);
+    await onWishlistToggle(product.id, product.name);
+    setWishlistLoading(false);
+  };
+
+  return (
   <Card className="card-elevated hover-lift group relative" data-testid={`product-${product.id}`}>
     {/* Premium Badge */}
     {product.is_premium && (
@@ -50,9 +61,19 @@ const ProductCard = ({ product, addToComparison }) => (
         className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
       />
       <div className="absolute top-3 right-3 flex space-x-2">
-        <div className="bg-white/90 backdrop-blur-sm rounded-full p-2">
-          <Heart className="w-4 h-4 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
-        </div>
+        <button
+          onClick={handleWishlistClick}
+          disabled={wishlistLoading}
+          className={`bg-white/90 backdrop-blur-sm rounded-full p-2 hover:bg-white transition-colors ${isInWishlist ? 'text-red-500' : ''}`}
+          title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+          data-testid={`wishlist-btn-${product.id}`}
+        >
+          {wishlistLoading ? (
+            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <Heart className={`w-4 h-4 ${isInWishlist ? 'fill-current text-red-500' : 'text-muted-foreground hover:text-primary'} transition-colors`} />
+          )}
+        </button>
         <button
           onClick={() => addToComparison(product)}
           className="bg-white/90 backdrop-blur-sm rounded-full p-2 hover:bg-white transition-colors"
