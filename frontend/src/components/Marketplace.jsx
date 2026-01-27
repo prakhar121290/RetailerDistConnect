@@ -200,7 +200,7 @@ const DistributorCard = ({ distributor }) => (
   </Card>
 );
 
-const Marketplace = ({ user, onLogout }) => {
+const Marketplace = ({ user, onLogout, token }) => {
   const [products, setProducts] = useState([]);
   const [distributors, setDistributors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -213,6 +213,22 @@ const Marketplace = ({ user, onLogout }) => {
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [comparison, setComparison] = useState([]);
   const [showComparison, setShowComparison] = useState(false);
+  const [wishlistIds, setWishlistIds] = useState(new Set());
+
+  const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+  const fetchWishlist = useCallback(async () => {
+    if (!token) return;
+    try {
+      const response = await axios.get(`${API_URL}/api/wishlist`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const ids = new Set(response.data.map(item => item.product.id));
+      setWishlistIds(ids);
+    } catch (error) {
+      console.error('Error fetching wishlist:', error);
+    }
+  }, [token, API_URL]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -255,12 +271,45 @@ const Marketplace = ({ user, onLogout }) => {
   }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
 
   useEffect(() => {
+    fetchWishlist();
+  }, [fetchWishlist]);
+
+  useEffect(() => {
     const delayedSearch = setTimeout(() => {
       fetchData();
     }, 300); // Debounce search
     
     return () => clearTimeout(delayedSearch);
   }, [fetchData]);
+
+  const handleWishlistToggle = async (productId, productName) => {
+    if (!token) {
+      toast.error('Please login to add to wishlist');
+      return;
+    }
+
+    try {
+      if (wishlistIds.has(productId)) {
+        await axios.delete(`${API_URL}/api/wishlist/${productId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setWishlistIds(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(productId);
+          return newSet;
+        });
+        toast.success(`${productName} removed from wishlist`);
+      } else {
+        await axios.post(`${API_URL}/api/wishlist/${productId}`, {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setWishlistIds(prev => new Set([...prev, productId]));
+        toast.success(`${productName} added to wishlist`);
+      }
+    } catch (error) {
+      toast.error('Failed to update wishlist');
+    }
+  };
 
   const addToComparison = (product) => {
     if (comparison.find(p => p.id === product.id)) {
