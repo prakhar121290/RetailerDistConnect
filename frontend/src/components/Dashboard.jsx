@@ -298,6 +298,10 @@ const Dashboard = ({ user, onLogout, token }) => {
           {/* Main Content */}
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
+              {/* Quick Reorder for Retailers */}
+              {user.user_type === 'retailer' && token && (
+                <QuickReorder token={token} />
+              )}
               <RecentActivity user={user} />
             </div>
             
