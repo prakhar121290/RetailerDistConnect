@@ -1,0 +1,35 @@
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://retail-connect-35.preview.emergentagent.com/sitemap.xml
+
+# Crawl delay for respectful crawling
+Crawl-delay: 1
+
+# Block access to admin/private areas
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Disallow: /private/
+Disallow: /*.json$
+Disallow: /test/
+
+# Allow access to public assets
+Allow: /static/
+Allow: /images/
+Allow: /css/
+Allow: /js/
+
+# Block specific crawlers if needed (uncomment if necessary)
+# User-agent: BadBot
+# Disallow: /
+
+# Special instructions for well-behaved crawlers
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 2
