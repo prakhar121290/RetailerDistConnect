@@ -99,7 +99,7 @@ function App() {
             path="/marketplace" 
             element={
               user ? 
-                <Marketplace user={user} onLogout={handleLogout} /> : 
+                <Marketplace user={user} onLogout={handleLogout} token={token} /> : 
                 <Navigate to="/" replace />
             } 
           />
