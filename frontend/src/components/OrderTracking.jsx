@@ -346,6 +346,57 @@ const OrderTrackingDetail = ({ orderId, token, onBack }) => {
           </Card>
         )}
       </div>
+
+      {/* Invoice Download */}
+      {(tracking.payment_status === 'paid' || tracking.status === 'delivered') && (
+        <Card>
+          <CardContent className="py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="font-medium">Invoice Available</p>
+                  <p className="text-sm text-muted-foreground">Download PDF invoice for your records</p>
+                </div>
+              </div>
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  // Trigger invoice download
+                  const downloadInvoice = async () => {
+                    try {
+                      const response = await axios.get(
+                        `${API_URL}/api/orders/${orderId}/invoice`,
+                        { 
+                          headers: { Authorization: `Bearer ${token}` },
+                          responseType: 'blob'
+                        }
+                      );
+                      const url = window.URL.createObjectURL(new Blob([response.data]));
+                      const link = document.createElement('a');
+                      link.href = url;
+                      link.setAttribute('download', `invoice-${orderId.slice(0, 8).toUpperCase()}.pdf`);
+                      document.body.appendChild(link);
+                      link.click();
+                      link.remove();
+                      toast.success('Invoice downloaded');
+                    } catch (error) {
+                      toast.error('Failed to download invoice');
+                    }
+                  };
+                  downloadInvoice();
+                }}
+                data-testid="download-invoice-btn"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Invoice
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
