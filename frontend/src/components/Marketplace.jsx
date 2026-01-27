@@ -232,6 +232,14 @@ const Marketplace = ({ user, onLogout }) => {
     }
   }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
 
+  useEffect(() => {
+    const delayedSearch = setTimeout(() => {
+      fetchData();
+    }, 300); // Debounce search
+    
+    return () => clearTimeout(delayedSearch);
+  }, [fetchData]);
+
   const addToComparison = (product) => {
     if (comparison.find(p => p.id === product.id)) {
       toast.info('Product already in comparison');
