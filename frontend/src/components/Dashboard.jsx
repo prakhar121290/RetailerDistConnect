@@ -27,6 +27,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import Navbar from './Navbar';
+import QuickReorder from './QuickReorder';
 
 const Dashboard = ({ user, onLogout }) => {
   const [stats, setStats] = useState(null);
