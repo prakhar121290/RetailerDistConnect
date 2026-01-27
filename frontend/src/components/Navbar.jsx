@@ -47,13 +47,13 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
   };
 
   return (
-    <nav className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-40" data-testid="main-navbar">
+    <nav className="bg-card/90 backdrop-blur-sm border-b border-border sticky top-0 z-40" data-testid="main-navbar" role="navigation" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/dashboard" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+          <Link to="/dashboard" className="flex items-center space-x-3 hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 rounded-lg" aria-label="BabyConnect home">
             <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white" />
+              <Heart className="w-6 h-6 text-white" aria-hidden="true" />
             </div>
             <div>
               <span className="font-heading text-xl font-bold text-foreground">BabyConnect</span>
@@ -72,8 +72,10 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
                     variant={isActive ? "secondary" : "ghost"}
                     className={`nav-link ${isActive ? 'active' : ''} flex items-center space-x-2`}
                     data-testid={`nav-${item.id}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    aria-label={`Navigate to ${item.label}`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4" aria-hidden="true" />
                     <span>{item.label}</span>
                   </Button>
                 </Link>
@@ -84,17 +86,28 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
           {/* Right Side Actions */}
           <div className="flex items-center space-x-3">
             {/* Search Button */}
-            <Button variant="ghost" size="sm" className="hidden md:flex text-muted-foreground hover:text-foreground">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="hidden md:flex text-muted-foreground hover:text-foreground"
+              aria-label="Search products"
+            >
               <Search className="w-5 h-5" />
             </Button>
 
             {/* Notifications */}
             <div className="relative">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" data-testid="notifications-btn">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-muted-foreground hover:text-foreground" 
+                data-testid="notifications-btn"
+                aria-label={`Notifications ${notifications > 0 ? `(${notifications} unread)` : ''}`}
+              >
                 <Bell className="w-5 h-5" />
               </Button>
               {notifications > 0 && (
-                <Badge className="absolute -top-1 -right-1 bg-primary text-white text-xs min-w-[18px] h-[18px] flex items-center justify-center p-0">
+                <Badge className="absolute -top-1 -right-1 bg-primary text-white text-xs min-w-[18px] h-[18px] flex items-center justify-center p-0" aria-hidden="true">
                   {notifications}
                 </Badge>
               )}
@@ -103,10 +116,17 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center space-x-3 p-2 hover:bg-muted/50 rounded-xl" data-testid="user-menu-trigger">
+                <Button 
+                  variant="ghost" 
+                  className="flex items-center space-x-3 p-2 hover:bg-muted/50 rounded-xl" 
+                  data-testid="user-menu-trigger"
+                  aria-label={`User menu for ${user.name}`}
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                >
                   <Avatar className="w-8 h-8">
-                    <AvatarImage src={user.profile_image} />
-                    <AvatarFallback className={`${getUserTypeColor(user.user_type)} text-white text-sm font-medium`}>
+                    <AvatarImage src={user.profile_image} alt={`${user.name}'s profile picture`} />
+                    <AvatarFallback className={`${getUserTypeColor(user.user_type)} text-white text-sm font-medium`} aria-label={`${user.name}'s initials`}>
                       {getInitials(user.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -135,14 +155,14 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
                 <DropdownMenuSeparator className="bg-border" />
                 
                 <Link to="/profile">
-                  <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md" data-testid="profile-menu-item">
-                    <User className="mr-2 h-4 w-4" />
+                  <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md focus:bg-muted/50" data-testid="profile-menu-item">
+                    <User className="mr-2 h-4 w-4" aria-hidden="true" />
                     <span>Profile</span>
                   </DropdownMenuItem>
                 </Link>
                 
-                <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md" data-testid="settings-menu-item">
-                  <Settings className="mr-2 h-4 w-4" />
+                <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md focus:bg-muted/50" data-testid="settings-menu-item">
+                  <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
                   <span>Settings</span>
                 </DropdownMenuItem>
                 
@@ -150,7 +170,7 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
                 
                 <DropdownMenuItem 
                   onClick={onLogout}
-                  className="cursor-pointer hover:bg-destructive/10 text-destructive focus:text-destructive rounded-md"
+                  className="cursor-pointer hover:bg-destructive/10 text-destructive focus:text-destructive focus:bg-destructive/10 rounded-md"
                   data-testid="logout-menu-item"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
@@ -163,15 +183,21 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
       </div>
 
       {/* Mobile Navigation */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 mobile-nav">
-        <div className="grid grid-cols-3 h-16">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border z-50 mobile-nav" role="navigation" aria-label="Mobile navigation">
+        <div className="grid grid-cols-4 h-16">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
               <Link key={item.id} to={item.path}>
-                <div className={`mobile-nav-item ${isActive ? 'text-primary' : 'text-muted-foreground'} hover:text-primary transition-colors`}>
-                  <Icon className="w-5 h-5" />
+                <div 
+                  className={`mobile-nav-item ${isActive ? 'text-primary' : 'text-muted-foreground'} hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 rounded-lg`}
+                  role="button"
+                  tabIndex={0}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={item.label}
+                >
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                   <span className="font-medium">{item.label}</span>
                 </div>
               </Link>
