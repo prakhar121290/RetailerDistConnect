@@ -89,7 +89,7 @@ function App() {
             path="/dashboard" 
             element={
               user ? 
-                <Dashboard user={user} onLogout={handleLogout} /> : 
+                <Dashboard user={user} onLogout={handleLogout} token={token} /> : 
                 <Navigate to="/" replace />
             } 
           />
