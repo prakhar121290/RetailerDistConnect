@@ -20,8 +20,7 @@ import {
   MapPin, 
   Store, 
   Truck,
-  Heart,
-  X
+  Heart
 } from 'lucide-react';
 
 const AuthModal = ({ isOpen, onClose, onLogin }) => {
