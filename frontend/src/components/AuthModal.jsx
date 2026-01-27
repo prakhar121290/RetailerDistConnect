@@ -134,10 +134,8 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="login-email" className="font-medium text-sm">Email Address</Label>
-                <div className="relative">
-                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                    <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                  </div>
+                <div className="relative flex items-center">
+                  <Mail className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                   <Input
                     id="login-email"
                     name="email"
@@ -145,7 +143,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-12"
+                    className="input-field pl-10 sm:pl-12"
                     required
                     data-testid="login-email-input"
                   />
@@ -154,10 +152,8 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               
               <div className="space-y-2">
                 <Label htmlFor="login-password" className="font-medium text-sm">Password</Label>
-                <div className="relative">
-                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                  </div>
+                <div className="relative flex items-center">
+                  <Lock className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                   <Input
                     id="login-password"
                     name="password"
@@ -165,7 +161,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-12"
+                    className="input-field pl-10 sm:pl-12"
                     required
                     data-testid="login-password-input"
                   />
