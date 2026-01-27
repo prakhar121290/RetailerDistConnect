@@ -343,5 +343,156 @@ class TestRegistration:
         print("✅ Duplicate email registration correctly rejected")
 
 
+class TestQuickReorder:
+    """Quick Reorder feature tests"""
+    
+    def test_get_order_history(self):
+        """Test getting order history for retailer"""
+        # Login as retailer
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_RETAILER)
+        assert login_response.status_code == 200
+        token = login_response.json()["access_token"]
+        
+        # Get order history
+        response = requests.get(
+            f"{BASE_URL}/api/orders/history",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 200
+        
+        data = response.json()
+        assert isinstance(data, list)
+        assert len(data) > 0
+        
+        # Verify order structure
+        order = data[0]
+        assert "id" in order
+        assert "distributor" in order
+        assert "products" in order
+        assert "total_amount" in order
+        assert "status" in order
+        print(f"✅ Order history returned {len(data)} orders")
+    
+    def test_order_history_has_product_details(self):
+        """Test that order history includes enriched product details"""
+        # Login as retailer
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_RETAILER)
+        token = login_response.json()["access_token"]
+        
+        # Get order history
+        response = requests.get(
+            f"{BASE_URL}/api/orders/history",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 200
+        
+        data = response.json()
+        order = data[0]
+        
+        # Verify product details are enriched
+        if order["products"]:
+            product = order["products"][0]
+            assert "product_name" in product
+            assert "quantity" in product
+            assert "price" in product
+            print(f"✅ Order products have enriched details: {product.get('product_name')}")
+    
+    def test_quick_reorder_creates_new_order(self):
+        """Test that quick reorder creates a new order"""
+        # Login as retailer
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_RETAILER)
+        token = login_response.json()["access_token"]
+        
+        # Get order history to get an order ID
+        history_response = requests.get(
+            f"{BASE_URL}/api/orders/history",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        orders = history_response.json()
+        order_id = orders[0]["id"]
+        
+        # Quick reorder
+        response = requests.post(
+            f"{BASE_URL}/api/orders/quick-reorder/{order_id}",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 200
+        
+        data = response.json()
+        assert "order_id" in data
+        assert "total_amount" in data
+        assert "items_count" in data
+        assert "distributor_name" in data
+        print(f"✅ Quick reorder created new order: {data['order_id']}")
+    
+    def test_quick_reorder_invalid_order_id(self):
+        """Test quick reorder with invalid order ID"""
+        # Login as retailer
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_RETAILER)
+        token = login_response.json()["access_token"]
+        
+        # Try to reorder with invalid ID
+        response = requests.post(
+            f"{BASE_URL}/api/orders/quick-reorder/invalid-order-id",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 404
+        print("✅ Invalid order ID correctly rejected")
+    
+    def test_order_history_requires_auth(self):
+        """Test that order history requires authentication"""
+        response = requests.get(f"{BASE_URL}/api/orders/history")
+        assert response.status_code in [401, 403]
+        print("✅ Order history correctly requires authentication")
+    
+    def test_distributor_cannot_access_order_history(self):
+        """Test that distributors cannot access order history"""
+        # Login as distributor
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_DISTRIBUTOR)
+        token = login_response.json()["access_token"]
+        
+        # Try to get order history
+        response = requests.get(
+            f"{BASE_URL}/api/orders/history",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 403
+        print("✅ Distributor correctly denied access to order history")
+
+
+class TestOrderCreate:
+    """Order creation tests"""
+    
+    def test_create_order(self):
+        """Test creating a new order"""
+        # Login as retailer
+        login_response = requests.post(f"{BASE_URL}/api/auth/login", json=TEST_RETAILER)
+        token = login_response.json()["access_token"]
+        
+        # Get a product and distributor
+        products_response = requests.get(f"{BASE_URL}/api/products")
+        products = products_response.json()
+        product = products[0]
+        
+        # Create order
+        response = requests.post(
+            f"{BASE_URL}/api/orders/create",
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "distributor_id": product["distributor_id"],
+                "products": [
+                    {"product_id": product["id"], "quantity": 5}
+                ]
+            }
+        )
+        assert response.status_code == 200
+        
+        data = response.json()
+        assert "order_id" in data
+        assert "total_amount" in data
+        assert data["items_count"] == 1
+        print(f"✅ Order created: {data['order_id']}, Total: ₹{data['total_amount']}")
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
