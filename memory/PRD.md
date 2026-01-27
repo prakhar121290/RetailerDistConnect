@@ -33,9 +33,12 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - [x] Responsive design with mobile support
 - [x] Accessibility improvements (skip links, ARIA labels)
 - [x] SEO optimizations (meta tags, schema markup)
-- [x] **Quick Reorder feature** - retailers can quickly repeat previous orders
-- [x] **Realistic testimonial photos** - replaced cartoon avatars with professional headshots
-- [x] **Mobile responsive hero** - floating icons positioned within image bounds
+- [x] Quick Reorder feature - retailers can quickly repeat previous orders
+- [x] Realistic testimonial photos - replaced cartoon avatars with professional headshots
+- [x] Mobile responsive hero - floating icons positioned within image bounds
+- [x] **Wishlist functionality** - save products for later, toggle on marketplace
+- [x] **Product Reviews & Ratings** - view/submit reviews with star ratings
+- [x] **Order Tracking** - status timeline, tracking numbers, estimated delivery
 
 ### Bug Fixes Applied
 - Fixed critical JSX build error in LandingPage.jsx (missing `</main>` tag)
@@ -43,43 +46,66 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - Fixed hero section image/icon overlap on mobile viewports
 
 ## API Endpoints
+
+### Authentication
 - `POST /api/auth/login` - User login
 - `POST /api/auth/register` - User registration
 - `GET /api/auth/me` - Get current user
+
+### Products
 - `GET /api/products/` - List products
 - `GET /api/products/enhanced` - Products with subscription priority
+- `GET /api/products/{id}/reviews` - Get product reviews
+- `POST /api/products/{id}/reviews` - Create product review
+
+### Distributors
 - `GET /api/distributors/` - List distributors
+
+### Subscriptions
 - `GET /api/subscriptions/plans` - Get subscription plans
 - `POST /api/subscriptions/create-checkout-session` - Stripe checkout
-- `GET /api/user/profile` - User profile
+
+### Wishlist
+- `GET /api/wishlist` - Get user's wishlist
+- `POST /api/wishlist/{product_id}` - Add to wishlist
+- `DELETE /api/wishlist/{product_id}` - Remove from wishlist
+- `GET /api/wishlist/check/{product_id}` - Check if in wishlist
+
+### Orders
 - `GET /api/orders/history` - Get order history (retailers only)
 - `POST /api/orders/quick-reorder/{order_id}` - Quick reorder from previous order
 - `POST /api/orders/create` - Create new order
+- `GET /api/orders/active` - Get active orders for tracking
+- `GET /api/orders/{order_id}/tracking` - Get detailed order tracking
+- `PUT /api/orders/{order_id}/status` - Update order status (distributors only)
+
+### Reviews
+- `POST /api/reviews/{review_id}/helpful` - Mark review as helpful
 
 ## Test Credentials
 - **Retailer**: vinay@babywonderland.com / password123
 - **Distributor**: rajesh@abcdistributors.com / password123
 
 ## Testing Status
-- Backend: 28/28 tests passed (100%)
-- Frontend: 16/16 tests passed (100%)
-- Last tested: January 2026 (iteration_6)
+- Backend: 23/23 tests passed (100%)
+- Frontend: 24/24 tests passed (100%)
+- Last tested: January 2026 (iteration_7)
 
 ## Prioritized Backlog
 
 ### P1 - High Priority (Next)
-- [ ] Wishlist functionality (save products for later)
-- [ ] Product reviews and ratings system
-- [ ] Order tracking with status updates
+- [ ] Order payment integration (for product purchases, not just subscriptions)
+- [ ] Invoice generation for completed orders
+- [ ] Bulk order discounts and pricing tiers
 
 ### P2 - Medium Priority
-- [ ] Twilio SMS integration for notifications
-- [ ] Email notifications (order updates, messages)
-- [ ] Bulk order discounts and pricing tiers
-- [ ] Advanced analytics dashboard
+- [ ] Twilio SMS integration for order notifications
+- [ ] Email notifications (order updates, new messages)
+- [ ] Advanced analytics dashboard for distributors
+- [ ] Inventory alerts when stock is low
 
 ### P3 - Future Enhancements
-- [ ] Payment integration for product orders (not just subscriptions)
-- [ ] Invoice generation
 - [ ] Inventory management for distributors
 - [ ] Mobile app (React Native)
+- [ ] AI-powered product recommendations
+- [ ] Multi-language support (Hindi, Tamil, etc.)
