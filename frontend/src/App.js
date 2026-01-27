@@ -105,7 +105,7 @@ function App() {
             path="/product/:id" 
             element={
               user ? 
-                <ProductDetail user={user} onLogout={handleLogout} /> : 
+                <ProductDetail user={user} onLogout={handleLogout} token={token} /> : 
                 <Navigate to="/" replace />
             } 
           />
