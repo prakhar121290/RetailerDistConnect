@@ -448,9 +448,9 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=retailer-female&backgroundColor=f1c2b0,fdbcb4&clothingColor=d084c0,f59e0b&eyesColor=6366f1&hairColor=0f172a,78716c&mouth=happy&skinColor=f3d2c1`}
-                    alt="Retailer testimonial"
-                    className="w-12 h-12 rounded-full"
+                    src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop&crop=face"
+                    alt="Priya Sharma - Baby Care Retailer"
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20"
                   />
                   <div>
                     <div className="font-medium">Priya Sharma</div>
@@ -472,9 +472,9 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=distributor-male&backgroundColor=b6e2d3,a7f3d0&clothingColor=3b82f6,1e40af&eyesColor=059669&hairColor=0f172a,374151&mouth=smile&skinColor=ddd6fe`}
-                    alt="Distributor testimonial"
-                    className="w-12 h-12 rounded-full"
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
+                    alt="Rajesh Kumar - Baby Products Distributor"
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-secondary/20"
                   />
                   <div>
                     <div className="font-medium">Rajesh Kumar</div>
@@ -496,9 +496,9 @@ const LandingPage = ({ onGetStarted }) => {
                 </p>
                 <div className="flex items-center space-x-3">
                   <img 
-                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=business-owner-female&backgroundColor=fde2e4,fad2e1&clothingColor=be185d,ec4899&eyesColor=7c3aed&hairColor=451a03,78716c&mouth=happy&skinColor=fed7aa`}
-                    alt="User testimonial"
-                    className="w-12 h-12 rounded-full"
+                    src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=face"
+                    alt="Sneha Patel - Retail Chain Owner"
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-accent/20"
                   />
                   <div>
                     <div className="font-medium">Sneha Patel</div>
