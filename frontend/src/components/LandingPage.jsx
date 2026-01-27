@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { 
   ShoppingBag, 
   Truck, 
@@ -12,109 +13,280 @@ import {
   Star,
   Heart,
   Zap,
-  CheckCircle
+  CheckCircle,
+  Search,
+  ArrowRight,
+  Play,
+  Award,
+  Clock,
+  Phone,
+  Mail,
+  MapPin
 } from 'lucide-react';
 
 const LandingPage = ({ onGetStarted }) => {
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    setIsVisible(true);
+    
+    // Smooth scroll behavior for anchor links
+    const handleAnchorClick = (e) => {
+      const href = e.target.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        const element = document.querySelector(href);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // Update focus for accessibility
+          element.focus({ preventScroll: true });
+        }
+      }
+    };
+    
+    document.addEventListener('click', handleAnchorClick);
+    return () => document.removeEventListener('click', handleAnchorClick);
+  }, []);
+
+  const handleGetStarted = async () => {
+    setLoading(true);
+    // Add loading delay for better UX feedback
+    setTimeout(() => {
+      onGetStarted();
+      setLoading(false);
+    }, 800);
+  };
+
+  const handleQuickSearch = (category) => {
+    setSearchTerm(category);
+    setTimeout(handleGetStarted, 300);
+  };
+
   return (
     <div className="min-h-screen bg-hero-gradient">
+      {/* Accessibility Skip Links */}
+      <nav aria-label="Skip links" className="sr-only focus-within:not-sr-only">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <a href="#navigation" className="skip-link">Skip to navigation</a>
+      </nav>
+
       {/* Header */}
-      <header className="px-6 lg:px-8 py-4">
+      <header className="px-6 lg:px-8 py-4 bg-white/80 backdrop-blur-md border-b border-white/20 sticky top-0 z-50" role="banner">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/20" aria-hidden="true">
               <Heart className="w-6 h-6 text-white" />
             </div>
-            <span className="font-heading text-2xl font-bold text-foreground">BabyConnect</span>
+            <div>
+              <h1 className="font-heading text-2xl font-bold text-foreground">BabyConnect</h1>
+              <p className="text-xs text-muted-foreground -mt-1">Trusted B2B Marketplace</p>
+            </div>
           </div>
           
-          <nav className="hidden md:flex items-center space-x-8">
-            <a href="#features" className="nav-link">Features</a>
-            <a href="#how-it-works" className="nav-link">How it Works</a>
-            <a href="#testimonials" className="nav-link">Reviews</a>
+          <nav id="navigation" className="hidden md:flex items-center space-x-8" role="navigation" aria-label="Main navigation">
+            <a href="#features" className="nav-link" aria-describedby="features-desc">Features</a>
+            <a href="#how-it-works" className="nav-link" aria-describedby="how-it-works-desc">How it Works</a>
+            <a href="#testimonials" className="nav-link" aria-describedby="testimonials-desc">Reviews</a>
+            <a href="#contact" className="nav-link" aria-describedby="contact-desc">Contact</a>
           </nav>
           
           <Button 
-            onClick={onGetStarted}
-            className="btn-primary"
+            onClick={handleGetStarted}
+            disabled={loading}
+            className="btn-primary relative overflow-hidden"
             data-testid="header-get-started-btn"
+            aria-label="Get started with BabyConnect"
           >
-            Get Started
+            {loading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                Starting...
+              </>
+            ) : (
+              <>
+                Get Started
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              </>
+            )}
           </Button>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="px-6 lg:px-8 py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-fade-in">
-              <div className="space-y-4">
-                <Badge className="badge badge-primary" data-testid="hero-badge">
-                  <Zap className="w-4 h-4 mr-2" />
-                  India's #1 Baby Care B2B Platform
-                </Badge>
-                <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                  Connect Retailers with 
-                  <span className="text-gradient"> Trusted Distributors</span>
-                </h1>
-                <p className="text-lg text-muted-foreground max-w-xl">
-                  Discover the best deals on baby care products. Build lasting partnerships. 
-                  Grow your business with India's most trusted B2B marketplace for baby care and development products.
-                </p>
+      <main id="main-content">
+        <section className="px-6 lg:px-8 py-16 lg:py-24" role="main" aria-labelledby="hero-heading">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className={`space-y-8 ${isVisible ? 'animate-fade-in' : 'opacity-0'}`}>
+                <div className="space-y-4">
+                  <Badge className="badge badge-primary animate-bounce-gentle" data-testid="hero-badge">
+                    <Zap className="w-4 h-4 mr-2" aria-hidden="true" />
+                    India's #1 Baby Care B2B Platform
+                  </Badge>
+                  <h2 id="hero-heading" className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
+                    Connect Retailers with 
+                    <span className="text-gradient"> Trusted Distributors</span>
+                  </h2>
+                  <p className="text-lg text-muted-foreground max-w-xl">
+                    Discover the best deals on baby care products. Build lasting partnerships. 
+                    Grow your business with India's most trusted B2B marketplace for baby care and development products.
+                  </p>
+                </div>
+                
+                {/* Quick Search */}
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20">
+                  <h3 className="font-heading text-lg font-semibold text-foreground mb-4">Quick Product Search</h3>
+                  <div className="flex space-x-2 mb-4">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                      <Input
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search baby care products..."
+                        className="pl-10 border-0 bg-white/50 focus:bg-white/80 transition-colors"
+                        aria-label="Search baby care products"
+                      />
+                    </div>
+                    <Button 
+                      onClick={() => handleQuickSearch(searchTerm)}
+                      disabled={loading}
+                      className="btn-primary px-6"
+                      aria-label="Search products"
+                    >
+                      <Search className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {['Diapers', 'Baby Food', 'Toys', 'Clothing'].map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => handleQuickSearch(category)}
+                        className="px-3 py-1 bg-primary/10 hover:bg-primary/20 text-primary rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
+                        aria-label={`Quick search for ${category}`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button 
+                    onClick={handleGetStarted}
+                    disabled={loading}
+                    size="lg"
+                    className="btn-primary text-lg px-8 py-4 relative overflow-hidden group"
+                    data-testid="hero-cta-btn"
+                    aria-describedby="cta-description"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent mr-2"></div>
+                        Starting Your Journey...
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-5 h-5 mr-2" aria-hidden="true" />
+                        Start Trading Today
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-primary-400 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left -z-10"></div>
+                      </>
+                    )}
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    size="lg"
+                    className="btn-secondary text-lg px-8 py-4 group border-2 border-primary/20 hover:border-primary/40"
+                    data-testid="hero-learn-more-btn"
+                    onClick={() => document.querySelector('#features')?.scrollIntoView({ behavior: 'smooth' })}
+                    aria-label="Learn more about our features"
+                  >
+                    <Play className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" aria-hidden="true" />
+                    Watch Demo
+                  </Button>
+                </div>
+                
+                <div id="cta-description" className="sr-only">
+                  Join thousands of retailers and distributors in India's leading baby care marketplace
+                </div>
+                
+                {/* Trust Indicators */}
+                <div className="flex items-center space-x-8 pt-4">
+                  <div className="text-center" role="group" aria-labelledby="active-distributors">
+                    <div id="active-distributors" className="font-heading text-2xl font-bold text-primary">500+</div>
+                    <div className="text-sm text-muted-foreground">Active Distributors</div>
+                  </div>
+                  <div className="text-center" role="group" aria-labelledby="happy-retailers">
+                    <div id="happy-retailers" className="font-heading text-2xl font-bold text-primary">2000+</div>
+                    <div className="text-sm text-muted-foreground">Happy Retailers</div>
+                  </div>
+                  <div className="text-center" role="group" aria-labelledby="products-available">
+                    <div id="products-available" className="font-heading text-2xl font-bold text-primary">50K+</div>
+                    <div className="text-sm text-muted-foreground">Products</div>
+                  </div>
+                </div>
+
+                {/* Security & Trust Badges */}
+                <div className="flex items-center space-x-4 pt-4">
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                    <Shield className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <span>SSL Secured</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                    <Award className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <span>ISO Certified</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                    <Clock className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <span>24/7 Support</span>
+                  </div>
+                </div>
               </div>
               
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  onClick={onGetStarted}
-                  size="lg"
-                  className="btn-primary text-lg px-8 py-4"
-                  data-testid="hero-cta-btn"
-                >
-                  <ShoppingBag className="w-5 h-5 mr-2" />
-                  Start Trading Today
-                </Button>
-                <Button 
-                  variant="outline"
-                  size="lg"
-                  className="btn-secondary text-lg px-8 py-4"
-                  data-testid="hero-learn-more-btn"
-                >
-                  Learn More
-                </Button>
-              </div>
-              
-              <div className="flex items-center space-x-8 pt-4">
-                <div className="text-center">
-                  <div className="font-heading text-2xl font-bold text-primary">500+</div>
-                  <div className="text-sm text-muted-foreground">Active Distributors</div>
+              <div className={`relative ${isVisible ? 'animate-slide-up' : 'opacity-0 translate-y-8'}`}>
+                <div className="relative z-10">
+                  <img 
+                    src="https://images.unsplash.com/photo-1685358332341-f1e6d357dfa7?w=800&h=600&fit=crop" 
+                    alt="Happy parent and child using baby care products in a modern, safe environment"
+                    className="rounded-3xl shadow-2xl shadow-primary/20 w-full h-auto"
+                    data-testid="hero-image"
+                    loading="eager"
+                    width="800"
+                    height="600"
+                  />
                 </div>
-                <div className="text-center">
-                  <div className="font-heading text-2xl font-bold text-primary">2000+</div>
-                  <div className="text-sm text-muted-foreground">Happy Retailers</div>
+                <div className="absolute -top-4 -left-4 w-full h-full bg-secondary/20 rounded-3xl -z-10 animate-pulse-soft" aria-hidden="true"></div>
+                <div className="absolute -bottom-4 -right-4 w-full h-full bg-accent/20 rounded-3xl -z-20 animate-pulse-soft animation-delay-1000" aria-hidden="true"></div>
+                
+                {/* Floating Trust Elements */}
+                <div className="absolute -top-6 -right-6 bg-white/90 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-500">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-secondary/20 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-secondary" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm text-foreground">Verified</div>
+                      <div className="text-xs text-muted-foreground">Quality Products</div>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-center">
-                  <div className="font-heading text-2xl font-bold text-primary">50K+</div>
-                  <div className="text-sm text-muted-foreground">Products</div>
+                
+                <div className="absolute -bottom-6 -left-6 bg-white/90 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-1500">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                      <TrendingUp className="w-5 h-5 text-primary" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm text-foreground">98%</div>
+                      <div className="text-xs text-muted-foreground">Success Rate</div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            
-            <div className="relative animate-slide-up">
-              <div className="relative z-10">
-                <img 
-                  src="https://images.unsplash.com/photo-1685358332341-f1e6d357dfa7?w=800&h=600&fit=crop" 
-                  alt="Child playing with baby care products"
-                  className="rounded-3xl shadow-2xl shadow-primary/20"
-                  data-testid="hero-image"
-                />
-              </div>
-              <div className="absolute -top-4 -left-4 w-full h-full bg-secondary/20 rounded-3xl -z-10"></div>
-              <div className="absolute -bottom-4 -right-4 w-full h-full bg-accent/20 rounded-3xl -z-20"></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
       {/* Features Section */}
       <section id="features" className="px-6 lg:px-8 py-20 bg-background" data-testid="features-section">
