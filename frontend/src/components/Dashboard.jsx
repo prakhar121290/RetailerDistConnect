@@ -29,7 +29,7 @@ import {
 import Navbar from './Navbar';
 import QuickReorder from './QuickReorder';
 
-const Dashboard = ({ user, onLogout }) => {
+const Dashboard = ({ user, onLogout, token }) => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
