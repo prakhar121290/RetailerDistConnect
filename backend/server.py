@@ -1924,19 +1924,10 @@ async def create_order_checkout(
         webhook_url = f"{host_url}api/webhook/stripe"
         stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
         
+        # Use amount instead of line_items for simpler checkout
         checkout_request = CheckoutSessionRequest(
-            line_items=[{
-                "price_data": {
-                    "currency": "inr",
-                    "unit_amount": int(total_with_gst * 100),  # Amount in paise
-                    "product_data": {
-                        "name": f"Order #{order_id[:8].upper()} - {len(order_products)} items",
-                        "description": f"Order from {distributor.get('business_name', 'BabyConnect')}"
-                    }
-                },
-                "quantity": 1
-            }],
-            mode="payment",
+            amount=int(total_with_gst),  # Amount in INR
+            currency="inr",
             success_url=f"{host_url}orders/payment/success?order_id={order_id}",
             cancel_url=f"{host_url}orders/payment/cancel?order_id={order_id}",
             metadata={"order_id": order_id, "type": "product_order"}
