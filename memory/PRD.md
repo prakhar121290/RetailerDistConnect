@@ -16,6 +16,8 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - **Backend**: FastAPI (Python), Pydantic
 - **Database**: MongoDB
 - **Payments**: Stripe (test mode)
+- **PDF Generation**: ReportLab
+- **SMS**: Twilio (requires credentials)
 
 ## Current Implementation Status
 
@@ -36,14 +38,18 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - [x] Quick Reorder feature - retailers can quickly repeat previous orders
 - [x] Realistic testimonial photos - replaced cartoon avatars with professional headshots
 - [x] Mobile responsive hero - floating icons positioned within image bounds
-- [x] **Wishlist functionality** - save products for later, toggle on marketplace
-- [x] **Product Reviews & Ratings** - view/submit reviews with star ratings
-- [x] **Order Tracking** - status timeline, tracking numbers, estimated delivery
+- [x] Wishlist functionality - save products for later, toggle on marketplace
+- [x] Product Reviews & Ratings - view/submit reviews with star ratings
+- [x] Order Tracking - status timeline, tracking numbers, estimated delivery
+- [x] **Order Payment Integration** - Stripe checkout for product orders with GST
+- [x] **Invoice Generation** - PDF invoices with download and preview
+- [x] **SMS Notifications** - Twilio integration for order status updates (REQUIRES CREDENTIALS)
 
 ### Bug Fixes Applied
 - Fixed critical JSX build error in LandingPage.jsx (missing `</main>` tag)
 - Fixed React Hook dependency issue in Marketplace.jsx
 - Fixed hero section image/icon overlap on mobile viewports
+- Fixed Stripe checkout session attribute name (url vs checkout_url)
 
 ## API Endpoints
 
@@ -58,51 +64,63 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - `GET /api/products/{id}/reviews` - Get product reviews
 - `POST /api/products/{id}/reviews` - Create product review
 
-### Distributors
-- `GET /api/distributors/` - List distributors
-
-### Subscriptions
-- `GET /api/subscriptions/plans` - Get subscription plans
-- `POST /api/subscriptions/create-checkout-session` - Stripe checkout
-
 ### Wishlist
 - `GET /api/wishlist` - Get user's wishlist
 - `POST /api/wishlist/{product_id}` - Add to wishlist
 - `DELETE /api/wishlist/{product_id}` - Remove from wishlist
-- `GET /api/wishlist/check/{product_id}` - Check if in wishlist
 
-### Orders
+### Orders & Payments
+- `POST /api/orders/checkout` - Create order and Stripe checkout session
+- `GET /api/orders/{id}/payment-status` - Check payment status
 - `GET /api/orders/history` - Get order history (retailers only)
-- `POST /api/orders/quick-reorder/{order_id}` - Quick reorder from previous order
+- `POST /api/orders/quick-reorder/{order_id}` - Quick reorder
 - `POST /api/orders/create` - Create new order
 - `GET /api/orders/active` - Get active orders for tracking
-- `GET /api/orders/{order_id}/tracking` - Get detailed order tracking
-- `PUT /api/orders/{order_id}/status` - Update order status (distributors only)
+- `GET /api/orders/{id}/tracking` - Get detailed order tracking
+- `PUT /api/orders/{id}/status` - Update order status (distributors only)
 
-### Reviews
-- `POST /api/reviews/{review_id}/helpful` - Mark review as helpful
+### Invoices
+- `GET /api/orders/{id}/invoice` - Download PDF invoice
+- `GET /api/orders/{id}/invoice/preview` - Get invoice data (JSON)
+
+### SMS Notifications
+- `PUT /api/user/sms-preferences` - Update SMS preferences
+- `POST /api/test/send-sms` - Test SMS sending
 
 ## Test Credentials
 - **Retailer**: vinay@babywonderland.com / password123
 - **Distributor**: rajesh@abcdistributors.com / password123
 
 ## Testing Status
-- Backend: 23/23 tests passed (100%)
-- Frontend: 24/24 tests passed (100%)
-- Last tested: January 2026 (iteration_7)
+- Backend: 22/22 tests passed (100%)
+- Frontend: 16/16 tests passed (100%)
+- Last tested: January 2026 (iteration_8)
+
+## Environment Variables Required
+```
+# Backend (.env)
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=test_database
+STRIPE_API_KEY=sk_test_...
+HOST_URL=https://your-app-url.com/
+
+# Twilio (for SMS - optional)
+TWILIO_ACCOUNT_SID=your_account_sid
+TWILIO_AUTH_TOKEN=your_auth_token
+TWILIO_PHONE_NUMBER=+1234567890
+```
 
 ## Prioritized Backlog
 
 ### P1 - High Priority (Next)
-- [ ] Order payment integration (for product purchases, not just subscriptions)
-- [ ] Invoice generation for completed orders
+- [ ] Configure Twilio credentials for live SMS notifications
+- [ ] Email notifications (order updates, new messages)
 - [ ] Bulk order discounts and pricing tiers
 
 ### P2 - Medium Priority
-- [ ] Twilio SMS integration for order notifications
-- [ ] Email notifications (order updates, new messages)
 - [ ] Advanced analytics dashboard for distributors
 - [ ] Inventory alerts when stock is low
+- [ ] Order export to CSV/Excel
 
 ### P3 - Future Enhancements
 - [ ] Inventory management for distributors
