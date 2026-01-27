@@ -45,7 +45,154 @@ stripe_api_key = os.environ.get('STRIPE_API_KEY')
 # Twilio Integration (You'll need to set these up)
 twilio_account_sid = os.environ.get('TWILIO_ACCOUNT_SID')
 twilio_auth_token = os.environ.get('TWILIO_AUTH_TOKEN')
-twilio_client = Client(twilio_account_sid, twilio_auth_token) if twilio_account_sid else None
+twilio_phone_number = os.environ.get('TWILIO_PHONE_NUMBER')
+twilio_client = Client(twilio_account_sid, twilio_auth_token) if twilio_account_sid and twilio_auth_token else None
+
+# SMS Notification Helper
+async def send_sms_notification(to_phone: str, message: str) -> bool:
+    """Send SMS notification using Twilio"""
+    if not twilio_client or not twilio_phone_number:
+        logging.warning("Twilio not configured - SMS notification skipped")
+        return False
+    
+    try:
+        # Ensure phone number is in E.164 format
+        if not to_phone.startswith('+'):
+            to_phone = f"+91{to_phone}"  # Default to India
+        
+        twilio_client.messages.create(
+            body=message,
+            from_=twilio_phone_number,
+            to=to_phone
+        )
+        logging.info(f"SMS sent to {to_phone}")
+        return True
+    except Exception as e:
+        logging.error(f"Failed to send SMS: {str(e)}")
+        return False
+
+# Order Status SMS Templates
+ORDER_SMS_TEMPLATES = {
+    "pending": "BabyConnect: Your order #{order_id} has been placed! Total: ₹{amount}. We'll notify you when it's confirmed.",
+    "confirmed": "BabyConnect: Great news! Your order #{order_id} has been confirmed by {distributor}. Preparing for shipment.",
+    "processing": "BabyConnect: Your order #{order_id} is being packed and prepared for dispatch.",
+    "shipped": "BabyConnect: Your order #{order_id} has been shipped! Tracking: {tracking}. Expected delivery: {delivery_date}.",
+    "out_for_delivery": "BabyConnect: Your order #{order_id} is out for delivery today! Please be available to receive it.",
+    "delivered": "BabyConnect: Your order #{order_id} has been delivered! Thank you for shopping with us. Invoice available in app."
+}
+
+# Invoice Generation Helper
+def generate_invoice_pdf(order: dict, retailer: dict, distributor: dict, products: list) -> BytesIO:
+    """Generate a PDF invoice for an order"""
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=72)
+    
+    elements = []
+    styles = getSampleStyleSheet()
+    
+    # Custom styles
+    title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=24, textColor=colors.HexColor('#3b82f6'))
+    subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=10, textColor=colors.grey)
+    header_style = ParagraphStyle('Header', parent=styles['Heading2'], fontSize=14, textColor=colors.HexColor('#1f2937'))
+    
+    # Header
+    elements.append(Paragraph("BabyConnect", title_style))
+    elements.append(Paragraph("B2B Baby Care Marketplace", subtitle_style))
+    elements.append(Spacer(1, 20))
+    
+    # Invoice Title
+    elements.append(Paragraph(f"INVOICE", styles['Heading1']))
+    elements.append(Paragraph(f"Invoice #: INV-{order['id'][:8].upper()}", styles['Normal']))
+    
+    order_date = order.get('created_at')
+    if isinstance(order_date, str):
+        order_date = datetime.fromisoformat(order_date.replace('Z', '+00:00'))
+    date_str = order_date.strftime('%d %B %Y') if order_date else datetime.now().strftime('%d %B %Y')
+    elements.append(Paragraph(f"Date: {date_str}", styles['Normal']))
+    elements.append(Paragraph(f"Order ID: {order['id']}", styles['Normal']))
+    elements.append(Spacer(1, 20))
+    
+    # Bill To / Ship From
+    bill_ship_data = [
+        [Paragraph("<b>Bill To:</b>", styles['Normal']), Paragraph("<b>From:</b>", styles['Normal'])],
+        [
+            Paragraph(f"{retailer.get('business_name', retailer.get('name', 'N/A'))}<br/>"
+                     f"{retailer.get('name', '')}<br/>"
+                     f"{retailer.get('address', '')}<br/>"
+                     f"{retailer.get('city', '')}, {retailer.get('state', '')}<br/>"
+                     f"Phone: {retailer.get('phone', 'N/A')}<br/>"
+                     f"Email: {retailer.get('email', 'N/A')}", styles['Normal']),
+            Paragraph(f"{distributor.get('business_name', distributor.get('name', 'N/A'))}<br/>"
+                     f"{distributor.get('name', '')}<br/>"
+                     f"{distributor.get('address', '')}<br/>"
+                     f"{distributor.get('city', '')}, {distributor.get('state', '')}<br/>"
+                     f"Phone: {distributor.get('phone', 'N/A')}<br/>"
+                     f"Email: {distributor.get('email', 'N/A')}", styles['Normal'])
+        ]
+    ]
+    bill_ship_table = Table(bill_ship_data, colWidths=[3*inch, 3*inch])
+    bill_ship_table.setStyle(TableStyle([
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 0),
+    ]))
+    elements.append(bill_ship_table)
+    elements.append(Spacer(1, 30))
+    
+    # Products Table
+    elements.append(Paragraph("Order Details", header_style))
+    elements.append(Spacer(1, 10))
+    
+    table_data = [['#', 'Product', 'Qty', 'Unit Price', 'Total']]
+    for idx, item in enumerate(products, 1):
+        table_data.append([
+            str(idx),
+            item.get('product_name', 'Unknown'),
+            str(item.get('quantity', 0)),
+            f"₹{item.get('price', 0):,.2f}",
+            f"₹{item.get('price', 0) * item.get('quantity', 0):,.2f}"
+        ])
+    
+    # Subtotal and Total
+    subtotal = sum(p.get('price', 0) * p.get('quantity', 0) for p in products)
+    table_data.append(['', '', '', 'Subtotal:', f"₹{subtotal:,.2f}"])
+    table_data.append(['', '', '', 'GST (18%):', f"₹{subtotal * 0.18:,.2f}"])
+    table_data.append(['', '', '', 'Total:', f"₹{order.get('total_amount', subtotal * 1.18):,.2f}"])
+    
+    product_table = Table(table_data, colWidths=[0.5*inch, 2.5*inch, 0.75*inch, 1.25*inch, 1.25*inch])
+    product_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3b82f6')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('ALIGN', (1, 1), (1, -4), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -4), colors.white),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
+        ('FONTNAME', (0, -3), (-1, -1), 'Helvetica-Bold'),
+        ('GRID', (0, 0), (-1, -4), 1, colors.HexColor('#e5e7eb')),
+        ('LINEABOVE', (3, -3), (-1, -3), 1, colors.HexColor('#3b82f6')),
+        ('BACKGROUND', (3, -1), (-1, -1), colors.HexColor('#f0f9ff')),
+    ]))
+    elements.append(product_table)
+    elements.append(Spacer(1, 30))
+    
+    # Payment Status
+    payment_status = order.get('payment_status', 'pending').upper()
+    payment_color = colors.green if payment_status == 'PAID' else colors.orange
+    elements.append(Paragraph(f"<b>Payment Status:</b> <font color='{payment_color}'>{payment_status}</font>", styles['Normal']))
+    elements.append(Spacer(1, 20))
+    
+    # Footer
+    footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, textColor=colors.grey, alignment=1)
+    elements.append(Spacer(1, 50))
+    elements.append(Paragraph("Thank you for your business!", styles['Normal']))
+    elements.append(Paragraph("For any queries, contact support@babyconnect.com", footer_style))
+    elements.append(Paragraph("This is a computer-generated invoice and does not require a signature.", footer_style))
+    
+    doc.build(elements)
+    buffer.seek(0)
+    return buffer
 
 # Create the main app without a prefix
 app = FastAPI(title="RetailConnect - Baby Care B2B Marketplace", version="1.0.0")
