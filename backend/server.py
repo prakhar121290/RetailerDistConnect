@@ -34,7 +34,7 @@ db = client[os.environ['DB_NAME']]
 
 # Security
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-JWT_SECRET_KEY = "your-secret-key-change-in-production"
+JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'dev-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_TIME = timedelta(days=7)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
