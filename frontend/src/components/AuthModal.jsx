@@ -245,17 +245,15 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name" className="font-medium text-sm">Full Name</Label>
-                  <div className="relative">
-                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                      <User className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                    </div>
+                  <div className="relative flex items-center">
+                    <User className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                     <Input
                       id="name"
                       name="name"
                       placeholder="Your full name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="input-field pl-12"
+                      className="input-field pl-10 sm:pl-12"
                       required
                       data-testid="register-name-input"
                     />
@@ -264,17 +262,15 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="font-medium text-sm">Phone Number</Label>
-                  <div className="relative">
-                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                      <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                    </div>
+                  <div className="relative flex items-center">
+                    <Phone className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                     <Input
                       id="phone"
                       name="phone"
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="input-field pl-12"
+                      className="input-field pl-10 sm:pl-12"
                       required
                       data-testid="register-phone-input"
                     />
@@ -284,10 +280,8 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               
               <div className="space-y-2">
                 <Label htmlFor="register-email" className="font-medium text-sm">Email Address</Label>
-                <div className="relative">
-                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                    <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                  </div>
+                <div className="relative flex items-center">
+                  <Mail className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                   <Input
                     id="register-email"
                     name="email"
@@ -295,7 +289,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="your@email.com"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-12"
+                    className="input-field pl-10 sm:pl-12"
                     required
                     data-testid="register-email-input"
                   />
@@ -304,10 +298,8 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               
               <div className="space-y-2">
                 <Label htmlFor="register-password" className="font-medium text-sm">Password</Label>
-                <div className="relative">
-                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                  </div>
+                <div className="relative flex items-center">
+                  <Lock className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                   <Input
                     id="register-password"
                     name="password"
@@ -315,7 +307,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Create a strong password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-12"
+                    className="input-field pl-10 sm:pl-12"
                     required
                     data-testid="register-password-input"
                   />
@@ -329,17 +321,15 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 
                 <div className="space-y-2">
                   <Label htmlFor="business_name" className="font-medium text-sm">Business Name</Label>
-                  <div className="relative">
-                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
-                      <Building className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                    </div>
+                  <div className="relative flex items-center">
+                    <Building className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                     <Input
                       id="business_name"
                       name="business_name"
                       placeholder={`Your ${userType} business name`}
                       value={formData.business_name}
                       onChange={handleInputChange}
-                      className="input-field pl-12"
+                      className="input-field pl-10 sm:pl-12"
                       required
                       data-testid="register-business-name-input"
                     />
@@ -349,16 +339,14 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 <div className="space-y-2">
                   <Label htmlFor="address" className="font-medium text-sm">Business Address</Label>
                   <div className="relative">
-                    <div className="absolute left-0 top-0 h-12 w-12 flex items-center justify-center pointer-events-none">
-                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
-                    </div>
+                    <MapPin className="absolute left-3 top-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                     <Textarea
                       id="address"
                       name="address"
                       placeholder="Complete business address"
                       value={formData.address}
                       onChange={handleInputChange}
-                      className="input-field pl-12 min-h-[60px] resize-none pt-3"
+                      className="input-field pl-10 sm:pl-12 min-h-[60px] resize-none"
                       required
                       data-testid="register-address-input"
                     />
