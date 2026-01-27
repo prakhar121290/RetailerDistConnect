@@ -18,6 +18,8 @@ import PaymentCancel from "@/components/PaymentCancel";
 import SubscriptionPlans from "@/components/SubscriptionPlans";
 import Orders from "@/components/Orders";
 import WishlistPage from "@/components/WishlistPage";
+import OrderPaymentSuccess from "@/components/OrderPaymentSuccess";
+import OrderPaymentCancel from "@/components/OrderPaymentCancel";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
