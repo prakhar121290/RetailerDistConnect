@@ -42,6 +42,8 @@ const ProductDetail = ({ user, onLogout, token }) => {
   const [quantity, setQuantity] = useState(1);
   const [orderLoading, setOrderLoading] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [inWishlist, setInWishlist] = useState(false);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
 
   useEffect(() => {
     fetchProductDetails();
