@@ -49,6 +49,51 @@ const ProductDetail = ({ user, onLogout, token }) => {
     fetchProductDetails();
   }, [id]);
 
+  useEffect(() => {
+    if (token && id) {
+      checkWishlistStatus();
+    }
+  }, [token, id]);
+
+  const checkWishlistStatus = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/wishlist/check/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setInWishlist(response.data.in_wishlist);
+    } catch (error) {
+      console.error('Error checking wishlist:', error);
+    }
+  };
+
+  const toggleWishlist = async () => {
+    if (!token) {
+      toast.error('Please login to add to wishlist');
+      return;
+    }
+
+    try {
+      setWishlistLoading(true);
+      if (inWishlist) {
+        await axios.delete(`${API_URL}/api/wishlist/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setInWishlist(false);
+        toast.success('Removed from wishlist');
+      } else {
+        await axios.post(`${API_URL}/api/wishlist/${id}`, {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setInWishlist(true);
+        toast.success('Added to wishlist');
+      }
+    } catch (error) {
+      toast.error('Failed to update wishlist');
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
   const fetchProductDetails = async () => {
     try {
       const productResponse = await axios.get(`/products/${id}`);
