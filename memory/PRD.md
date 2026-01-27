@@ -33,10 +33,14 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - [x] Responsive design with mobile support
 - [x] Accessibility improvements (skip links, ARIA labels)
 - [x] SEO optimizations (meta tags, schema markup)
+- [x] **Quick Reorder feature** - retailers can quickly repeat previous orders
+- [x] **Realistic testimonial photos** - replaced cartoon avatars with professional headshots
+- [x] **Mobile responsive hero** - floating icons positioned within image bounds
 
 ### Bug Fixes Applied
 - Fixed critical JSX build error in LandingPage.jsx (missing `</main>` tag)
 - Fixed React Hook dependency issue in Marketplace.jsx
+- Fixed hero section image/icon overlap on mobile viewports
 
 ## API Endpoints
 - `POST /api/auth/login` - User login
@@ -48,22 +52,25 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - `GET /api/subscriptions/plans` - Get subscription plans
 - `POST /api/subscriptions/create-checkout-session` - Stripe checkout
 - `GET /api/user/profile` - User profile
+- `GET /api/orders/history` - Get order history (retailers only)
+- `POST /api/orders/quick-reorder/{order_id}` - Quick reorder from previous order
+- `POST /api/orders/create` - Create new order
 
 ## Test Credentials
 - **Retailer**: vinay@babywonderland.com / password123
 - **Distributor**: rajesh@abcdistributors.com / password123
 
 ## Testing Status
-- Backend: 21/21 tests passed (100%)
-- Frontend: 24/24 tests passed (100%)
-- Last tested: January 2026 (iteration_5)
+- Backend: 28/28 tests passed (100%)
+- Frontend: 16/16 tests passed (100%)
+- Last tested: January 2026 (iteration_6)
 
 ## Prioritized Backlog
 
 ### P1 - High Priority (Next)
 - [ ] Wishlist functionality (save products for later)
 - [ ] Product reviews and ratings system
-- [ ] Order management (place, track, history)
+- [ ] Order tracking with status updates
 
 ### P2 - Medium Priority
 - [ ] Twilio SMS integration for notifications
@@ -72,7 +79,7 @@ Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Re
 - [ ] Advanced analytics dashboard
 
 ### P3 - Future Enhancements
-- [ ] Payment integration for product orders
+- [ ] Payment integration for product orders (not just subscriptions)
 - [ ] Invoice generation
 - [ ] Inventory management for distributors
 - [ ] Mobile app (React Native)
