@@ -499,7 +499,13 @@ const Marketplace = ({ user, onLogout, token }) => {
                       product.brand.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map((product) => (
-                      <ProductCard key={product.id} product={product} addToComparison={addToComparison} />
+                      <ProductCard 
+                        key={product.id} 
+                        product={product} 
+                        addToComparison={addToComparison}
+                        onWishlistToggle={handleWishlistToggle}
+                        isInWishlist={wishlistIds.has(product.id)}
+                      />
                     ))
                   }
                 </div>
