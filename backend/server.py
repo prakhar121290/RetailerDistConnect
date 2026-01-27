@@ -1736,7 +1736,7 @@ async def update_order_status(
     status_update: OrderStatusUpdateRequest,
     current_user: dict = Depends(get_current_user)
 ):
-    """Update order status (distributors only)"""
+    """Update order status (distributors only) and send SMS notification"""
     if current_user["user_type"] != "distributor":
         raise HTTPException(status_code=403, detail="Only distributors can update order status")
     
@@ -1786,18 +1786,421 @@ async def update_order_status(
         }
     )
     
-    # Get retailer for notification (could send SMS/email here)
+    # Get retailer for notification
     retailer = await db.users.find_one(
         {"id": order["retailer_id"]},
-        {"_id": 0, "name": 1, "email": 1}
+        {"_id": 0, "name": 1, "email": 1, "phone": 1, "business_name": 1}
     )
+    
+    # Get distributor name
+    distributor = await db.users.find_one(
+        {"id": current_user["id"]},
+        {"_id": 0, "business_name": 1}
+    )
+    
+    # Send SMS notification
+    sms_sent = False
+    if retailer and retailer.get("phone"):
+        template = ORDER_SMS_TEMPLATES.get(status_update.status)
+        if template:
+            # Format delivery date if available
+            delivery_date = ""
+            if status_update.estimated_delivery:
+                try:
+                    dt = datetime.fromisoformat(status_update.estimated_delivery.replace('Z', '+00:00'))
+                    delivery_date = dt.strftime('%d %b')
+                except:
+                    delivery_date = "soon"
+            
+            message = template.format(
+                order_id=order_id[:8].upper(),
+                amount=f"{order['total_amount']:,.0f}",
+                distributor=distributor.get("business_name", "the seller") if distributor else "the seller",
+                tracking=status_update.tracking_number or order.get("tracking_number", "N/A"),
+                delivery_date=delivery_date or "soon"
+            )
+            sms_sent = await send_sms_notification(retailer["phone"], message)
     
     return {
         "message": f"Order status updated to {status_update.status}",
         "order_id": order_id,
         "new_status": status_update.status,
-        "retailer_notified": retailer.get("email") if retailer else None
+        "retailer_notified": retailer.get("email") if retailer else None,
+        "sms_sent": sms_sent
     }
+
+# ==================== ORDER PAYMENT ENDPOINTS ====================
+
+class OrderCheckoutRequest(BaseModel):
+    distributor_id: str
+    products: List[Dict[str, Any]]  # [{product_id, quantity}]
+    shipping_address: Optional[str] = None
+
+@api_router.post("/orders/checkout")
+async def create_order_checkout(
+    checkout_data: OrderCheckoutRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create order and Stripe checkout session for payment"""
+    if current_user["user_type"] != "retailer":
+        raise HTTPException(status_code=403, detail="Only retailers can place orders")
+    
+    # Verify distributor exists
+    distributor = await db.users.find_one(
+        {"id": checkout_data.distributor_id, "user_type": "distributor"},
+        {"_id": 0}
+    )
+    if not distributor:
+        raise HTTPException(status_code=404, detail="Distributor not found")
+    
+    # Calculate total and validate products
+    order_products = []
+    line_items = []
+    total_amount = 0
+    
+    for item in checkout_data.products:
+        product = await db.products.find_one(
+            {"id": item["product_id"], "active": True, "distributor_id": checkout_data.distributor_id},
+            {"_id": 0}
+        )
+        if not product:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Product {item['product_id']} not found or not available from this distributor"
+            )
+        
+        quantity = item.get("quantity", 1)
+        item_total = product["price"] * quantity
+        order_products.append({
+            "product_id": item["product_id"],
+            "quantity": quantity,
+            "price": product["price"],
+            "name": product["name"]
+        })
+        total_amount += item_total
+        
+        # Add line item for Stripe
+        line_items.append({
+            "name": product["name"],
+            "quantity": quantity,
+            "unit_amount": int(product["price"] * 100)  # Stripe expects amount in paise
+        })
+    
+    # Add GST
+    gst_amount = total_amount * 0.18
+    total_with_gst = total_amount + gst_amount
+    
+    # Create pending order
+    order_id = str(uuid.uuid4())
+    new_order = {
+        "id": order_id,
+        "retailer_id": current_user["id"],
+        "distributor_id": checkout_data.distributor_id,
+        "products": order_products,
+        "subtotal": total_amount,
+        "gst_amount": gst_amount,
+        "total_amount": total_with_gst,
+        "status": "pending",
+        "payment_status": "pending",
+        "shipping_address": checkout_data.shipping_address or current_user.get("address", ""),
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
+        "status_history": [{
+            "status": "pending",
+            "timestamp": datetime.now(timezone.utc),
+            "note": "Order created, awaiting payment",
+            "location": current_user.get("city", "")
+        }]
+    }
+    
+    await db.orders.insert_one(new_order)
+    
+    # Create Stripe checkout session
+    try:
+        host_url = os.environ.get('HOST_URL', 'http://localhost:3000/')
+        if not host_url.endswith('/'):
+            host_url += '/'
+        
+        webhook_url = f"{host_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+        
+        checkout_request = CheckoutSessionRequest(
+            line_items=[{
+                "price_data": {
+                    "currency": "inr",
+                    "unit_amount": int(total_with_gst * 100),  # Amount in paise
+                    "product_data": {
+                        "name": f"Order #{order_id[:8].upper()} - {len(order_products)} items",
+                        "description": f"Order from {distributor.get('business_name', 'BabyConnect')}"
+                    }
+                },
+                "quantity": 1
+            }],
+            mode="payment",
+            success_url=f"{host_url}orders/payment/success?order_id={order_id}",
+            cancel_url=f"{host_url}orders/payment/cancel?order_id={order_id}",
+            metadata={"order_id": order_id, "type": "product_order"}
+        )
+        
+        session = await stripe_checkout.create_checkout_session(checkout_request)
+        
+        # Update order with stripe session id
+        await db.orders.update_one(
+            {"id": order_id},
+            {"$set": {"stripe_session_id": session.session_id}}
+        )
+        
+        return {
+            "order_id": order_id,
+            "checkout_url": session.checkout_url,
+            "stripe_session_id": session.session_id,
+            "total_amount": total_with_gst,
+            "items_count": len(order_products)
+        }
+    
+    except Exception as e:
+        # Delete order if checkout creation fails
+        await db.orders.delete_one({"id": order_id})
+        raise HTTPException(status_code=500, detail=f"Failed to create checkout session: {str(e)}")
+
+@api_router.get("/orders/{order_id}/payment-status")
+async def get_order_payment_status(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get payment status for an order"""
+    order = await db.orders.find_one(
+        {
+            "id": order_id,
+            "$or": [
+                {"retailer_id": current_user["id"]},
+                {"distributor_id": current_user["id"]}
+            ]
+        },
+        {"_id": 0}
+    )
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # If there's a Stripe session, check its status
+    if order.get("stripe_session_id"):
+        try:
+            stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url="")
+            status_response = await stripe_checkout.get_checkout_status(order["stripe_session_id"])
+            
+            # Update order if payment completed
+            if status_response.payment_status == "paid" and order["payment_status"] != "paid":
+                await db.orders.update_one(
+                    {"id": order_id},
+                    {
+                        "$set": {
+                            "payment_status": "paid",
+                            "status": "confirmed",
+                            "updated_at": datetime.now(timezone.utc)
+                        },
+                        "$push": {
+                            "status_history": {
+                                "status": "confirmed",
+                                "timestamp": datetime.now(timezone.utc),
+                                "note": "Payment received, order confirmed"
+                            }
+                        }
+                    }
+                )
+                
+                # Send SMS notification for payment confirmation
+                retailer = await db.users.find_one(
+                    {"id": order["retailer_id"]},
+                    {"_id": 0, "phone": 1}
+                )
+                if retailer and retailer.get("phone"):
+                    message = f"BabyConnect: Payment received! Your order #{order_id[:8].upper()} (₹{order['total_amount']:,.0f}) is now confirmed."
+                    await send_sms_notification(retailer["phone"], message)
+                
+                return {
+                    "order_id": order_id,
+                    "payment_status": "paid",
+                    "order_status": "confirmed"
+                }
+            
+            return {
+                "order_id": order_id,
+                "payment_status": status_response.payment_status,
+                "order_status": order["status"]
+            }
+        except Exception as e:
+            logging.error(f"Error checking payment status: {e}")
+    
+    return {
+        "order_id": order_id,
+        "payment_status": order.get("payment_status", "pending"),
+        "order_status": order["status"]
+    }
+
+# ==================== INVOICE ENDPOINTS ====================
+
+@api_router.get("/orders/{order_id}/invoice")
+async def download_invoice(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Download invoice PDF for a completed/paid order"""
+    # Find order
+    order = await db.orders.find_one(
+        {
+            "id": order_id,
+            "$or": [
+                {"retailer_id": current_user["id"]},
+                {"distributor_id": current_user["id"]}
+            ]
+        },
+        {"_id": 0}
+    )
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Get retailer details
+    retailer = await db.users.find_one(
+        {"id": order["retailer_id"]},
+        {"_id": 0}
+    )
+    
+    # Get distributor details
+    distributor = await db.users.find_one(
+        {"id": order["distributor_id"]},
+        {"_id": 0}
+    )
+    
+    # Get product details
+    enriched_products = []
+    for item in order.get("products", []):
+        product = await db.products.find_one(
+            {"id": item["product_id"]},
+            {"_id": 0, "name": 1, "brand": 1}
+        )
+        enriched_products.append({
+            **item,
+            "product_name": item.get("name") or (product.get("name", "Unknown") if product else "Unknown"),
+            "brand": product.get("brand", "") if product else ""
+        })
+    
+    # Generate PDF
+    try:
+        pdf_buffer = generate_invoice_pdf(order, retailer or {}, distributor or {}, enriched_products)
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename=invoice-{order_id[:8].upper()}.pdf"
+            }
+        )
+    except Exception as e:
+        logging.error(f"Error generating invoice: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate invoice")
+
+@api_router.get("/orders/{order_id}/invoice/preview")
+async def preview_invoice(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get invoice data for preview (without PDF download)"""
+    # Find order
+    order = await db.orders.find_one(
+        {
+            "id": order_id,
+            "$or": [
+                {"retailer_id": current_user["id"]},
+                {"distributor_id": current_user["id"]}
+            ]
+        },
+        {"_id": 0}
+    )
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Get retailer details
+    retailer = await db.users.find_one(
+        {"id": order["retailer_id"]},
+        {"_id": 0, "name": 1, "business_name": 1, "email": 1, "phone": 1, "address": 1, "city": 1, "state": 1}
+    )
+    
+    # Get distributor details
+    distributor = await db.users.find_one(
+        {"id": order["distributor_id"]},
+        {"_id": 0, "name": 1, "business_name": 1, "email": 1, "phone": 1, "address": 1, "city": 1, "state": 1}
+    )
+    
+    # Get product details
+    enriched_products = []
+    for item in order.get("products", []):
+        product = await db.products.find_one(
+            {"id": item["product_id"]},
+            {"_id": 0, "name": 1, "brand": 1}
+        )
+        enriched_products.append({
+            "product_id": item["product_id"],
+            "product_name": item.get("name") or (product.get("name", "Unknown") if product else "Unknown"),
+            "brand": product.get("brand", "") if product else "",
+            "quantity": item.get("quantity", 0),
+            "price": item.get("price", 0),
+            "total": item.get("price", 0) * item.get("quantity", 0)
+        })
+    
+    # Calculate totals
+    subtotal = sum(p["total"] for p in enriched_products)
+    gst = order.get("gst_amount", subtotal * 0.18)
+    
+    return {
+        "invoice_number": f"INV-{order_id[:8].upper()}",
+        "order_id": order_id,
+        "date": order["created_at"].isoformat() if isinstance(order["created_at"], datetime) else order["created_at"],
+        "retailer": retailer,
+        "distributor": distributor,
+        "products": enriched_products,
+        "subtotal": subtotal,
+        "gst": gst,
+        "total": order.get("total_amount", subtotal + gst),
+        "payment_status": order.get("payment_status", "pending"),
+        "order_status": order.get("status", "pending")
+    }
+
+# ==================== SMS NOTIFICATION SETTINGS ====================
+
+class SMSPreferenceUpdate(BaseModel):
+    sms_notifications: bool
+
+@api_router.put("/user/sms-preferences")
+async def update_sms_preferences(
+    preferences: SMSPreferenceUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update user's SMS notification preferences"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"sms_notifications": preferences.sms_notifications}}
+    )
+    
+    return {
+        "message": "SMS preferences updated",
+        "sms_notifications": preferences.sms_notifications
+    }
+
+@api_router.post("/test/send-sms")
+async def test_sms(
+    phone: str,
+    message: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Test endpoint to send SMS (for testing purposes)"""
+    if not twilio_client:
+        return {"error": "Twilio not configured", "sms_sent": False}
+    
+    sent = await send_sms_notification(phone, message)
+    return {"sms_sent": sent, "phone": phone}
 
 # Include the router in the main app
 app.include_router(api_router)
