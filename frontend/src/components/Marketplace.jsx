@@ -147,6 +147,7 @@ const ProductCard = ({ product, addToComparison, onWishlistToggle, isInWishlist 
     </CardContent>
   </Card>
 );
+};
 
 const DistributorCard = ({ distributor }) => (
   <Card className="card-elevated hover-lift" data-testid={`distributor-${distributor.id}`}>
