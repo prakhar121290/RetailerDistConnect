@@ -25,11 +25,15 @@ import {
   CheckCircle,
   Clock,
   TrendingUp,
-  Shield
+  Shield,
+  Loader2
 } from 'lucide-react';
 import Navbar from './Navbar';
+import ProductReviews from './ProductReviews';
 
-const ProductDetail = ({ user, onLogout }) => {
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+const ProductDetail = ({ user, onLogout, token }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
