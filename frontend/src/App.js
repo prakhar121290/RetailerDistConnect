@@ -185,6 +185,22 @@ function App() {
                 <Navigate to="/" replace />
             } 
           />
+          <Route 
+            path="/orders/payment/success" 
+            element={
+              user ? 
+                <OrderPaymentSuccess user={user} onLogout={handleLogout} token={token} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/orders/payment/cancel" 
+            element={
+              user ? 
+                <OrderPaymentCancel user={user} onLogout={handleLogout} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
         </Routes>
       </BrowserRouter>
 
