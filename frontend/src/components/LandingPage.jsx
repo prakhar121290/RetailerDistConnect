@@ -547,19 +547,199 @@ const LandingPage = ({ onGetStarted }) => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="px-6 lg:px-8 py-12 bg-foreground text-background">
+      {/* Contact Section */}
+      <section id="contact" className="px-6 lg:px-8 py-20 bg-foreground text-background" data-testid="contact-section">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                <Heart className="w-5 h-5 text-white" />
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <h2 className="font-heading text-3xl lg:text-4xl font-bold">
+                  Ready to Start Your Journey?
+                </h2>
+                <p className="text-xl text-background/80">
+                  Join thousands of businesses already growing with BabyConnect. 
+                  Our team is here to help you get started.
+                </p>
               </div>
-              <span className="font-heading text-xl font-bold">BabyConnect</span>
+              
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3">
+                  <Phone className="w-5 h-5 text-primary" aria-hidden="true" />
+                  <div>
+                    <div className="font-semibold">Call Us</div>
+                    <a href="tel:+918008229227" className="text-background/80 hover:text-white transition-colors">
+                      +91-800-BABY-CARE (2229)
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <Mail className="w-5 h-5 text-secondary" aria-hidden="true" />
+                  <div>
+                    <div className="font-semibold">Email Support</div>
+                    <a href="mailto:hello@babyconnect.in" className="text-background/80 hover:text-white transition-colors">
+                      hello@babyconnect.in
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <MapPin className="w-5 h-5 text-accent-foreground" aria-hidden="true" />
+                  <div>
+                    <div className="font-semibold">Office</div>
+                    <p className="text-background/80">Mumbai, Maharashtra, India</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-4 pt-4">
+                <Button 
+                  onClick={handleGetStarted}
+                  disabled={loading}
+                  className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30"
+                >
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                      Starting...
+                    </>
+                  ) : (
+                    <>
+                      Start Free Trial
+                      <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+                <p className="text-sm text-background/60">No credit card required</p>
+              </div>
             </div>
-            <p className="text-background/80">
-              © 2026 BabyConnect. Building better baby care businesses.
-            </p>
+            
+            <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
+              <h3 className="font-heading text-xl font-bold text-background mb-6">Quick Contact Form</h3>
+              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); toast.success('Thank you! We\'ll be in touch soon.'); }}>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contact-name" className="block text-sm font-medium text-background/80 mb-2">Name</label>
+                    <Input 
+                      id="contact-name"
+                      type="text" 
+                      placeholder="Your name"
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-white/40 focus:bg-white/15"
+                      required
+                      aria-describedby="contact-name-desc"
+                    />
+                    <div id="contact-name-desc" className="sr-only">Enter your full name</div>
+                  </div>
+                  <div>
+                    <label htmlFor="contact-company" className="block text-sm font-medium text-background/80 mb-2">Company</label>
+                    <Input 
+                      id="contact-company"
+                      type="text" 
+                      placeholder="Company name"
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-white/40 focus:bg-white/15"
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="block text-sm font-medium text-background/80 mb-2">Email</label>
+                  <Input 
+                    id="contact-email"
+                    type="email" 
+                    placeholder="your@email.com"
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-white/40 focus:bg-white/15"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-message" className="block text-sm font-medium text-background/80 mb-2">Message</label>
+                  <textarea 
+                    id="contact-message"
+                    rows="4"
+                    placeholder="Tell us about your business needs..."
+                    className="w-full bg-white/10 border border-white/20 text-white placeholder:text-white/60 focus:border-white/40 focus:bg-white/15 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/20"
+                    required
+                  ></textarea>
+                </div>
+                <Button 
+                  type="submit"
+                  className="w-full bg-secondary hover:bg-secondary/90 text-white font-semibold py-3 rounded-xl transition-all duration-300"
+                >
+                  Send Message
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="px-6 lg:px-8 py-12 bg-foreground text-background border-t border-foreground/10" role="contentinfo">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            {/* Brand Column */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <Heart className="w-5 h-5 text-white" aria-hidden="true" />
+                </div>
+                <span className="font-heading text-xl font-bold">BabyConnect</span>
+              </div>
+              <p className="text-background/80 text-sm">
+                India's leading B2B marketplace connecting baby care retailers with trusted distributors.
+              </p>
+              <div className="flex items-center space-x-3">
+                <Shield className="w-4 h-4 text-secondary" aria-hidden="true" />
+                <span className="text-sm text-background/80">SSL Secured & ISO Certified</span>
+              </div>
+            </div>
+            
+            {/* Quick Links */}
+            <div className="space-y-4">
+              <h3 className="font-heading font-semibold text-background">Quick Links</h3>
+              <nav className="space-y-2" aria-label="Footer navigation">
+                <a href="#features" className="block text-sm text-background/80 hover:text-white transition-colors">Features</a>
+                <a href="#how-it-works" className="block text-sm text-background/80 hover:text-white transition-colors">How it Works</a>
+                <a href="#testimonials" className="block text-sm text-background/80 hover:text-white transition-colors">Reviews</a>
+                <a href="/subscription" className="block text-sm text-background/80 hover:text-white transition-colors">Pricing</a>
+              </nav>
+            </div>
+            
+            {/* Support */}
+            <div className="space-y-4">
+              <h3 className="font-heading font-semibold text-background">Support</h3>
+              <nav className="space-y-2">
+                <a href="mailto:help@babyconnect.in" className="block text-sm text-background/80 hover:text-white transition-colors">Help Center</a>
+                <a href="tel:+918008229227" className="block text-sm text-background/80 hover:text-white transition-colors">24/7 Phone Support</a>
+                <a href="/privacy-policy" className="block text-sm text-background/80 hover:text-white transition-colors">Privacy Policy</a>
+                <a href="/terms-of-service" className="block text-sm text-background/80 hover:text-white transition-colors">Terms of Service</a>
+              </nav>
+            </div>
+            
+            {/* Business Info */}
+            <div className="space-y-4">
+              <h3 className="font-heading font-semibold text-background">Business</h3>
+              <div className="space-y-2 text-sm text-background/80">
+                <p>For Retailers: Find trusted distributors</p>
+                <p>For Distributors: Reach more retailers</p>
+                <p>Secure payments via Stripe</p>
+                <p>Real-time order tracking</p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Bottom Footer */}
+          <div className="pt-8 border-t border-background/10">
+            <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+              <div className="flex items-center space-x-6 text-sm text-background/80">
+                <p>&copy; 2026 BabyConnect. All rights reserved.</p>
+                <p>Building better baby care businesses.</p>
+              </div>
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 text-sm text-background/80">
+                  <Award className="w-4 h-4 text-secondary" aria-hidden="true" />
+                  <span>Trusted by 2000+ businesses</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
