@@ -163,6 +163,20 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
                     <span>Profile</span>
                   </DropdownMenuItem>
                 </Link>
+
+                <Link to="/wishlist">
+                  <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md focus:bg-muted/50" data-testid="wishlist-menu-item">
+                    <Heart className="mr-2 h-4 w-4" aria-hidden="true" />
+                    <span>Wishlist</span>
+                  </DropdownMenuItem>
+                </Link>
+
+                <Link to="/orders">
+                  <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md focus:bg-muted/50" data-testid="orders-menu-item">
+                    <Package className="mr-2 h-4 w-4" aria-hidden="true" />
+                    <span>My Orders</span>
+                  </DropdownMenuItem>
+                </Link>
                 
                 <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 rounded-md focus:bg-muted/50" data-testid="settings-menu-item">
                   <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
