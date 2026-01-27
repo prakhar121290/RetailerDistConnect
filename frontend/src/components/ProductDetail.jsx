@@ -247,8 +247,19 @@ const ProductDetail = ({ user, onLogout, token }) => {
                   </div>
                   
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" className="p-2">
-                      <Heart className="w-4 h-4" />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className={`p-2 ${inWishlist ? 'text-red-500 border-red-500' : ''}`}
+                      onClick={toggleWishlist}
+                      disabled={wishlistLoading}
+                      data-testid="wishlist-btn"
+                    >
+                      {wishlistLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Heart className={`w-4 h-4 ${inWishlist ? 'fill-current' : ''}`} />
+                      )}
                     </Button>
                     <Button variant="outline" size="sm" className="p-2">
                       <Share2 className="w-4 h-4" />
