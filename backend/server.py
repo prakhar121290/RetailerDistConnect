@@ -1213,6 +1213,438 @@ async def create_order(
         "items_count": len(order_products)
     }
 
+# ==================== WISHLIST ENDPOINTS ====================
+
+@api_router.get("/wishlist")
+async def get_wishlist(current_user: dict = Depends(get_current_user)):
+    """Get user's wishlist with product details"""
+    wishlist_items = await db.wishlist.find(
+        {"user_id": current_user["id"]},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Enrich with product details
+    enriched_items = []
+    for item in wishlist_items:
+        product = await db.products.find_one(
+            {"id": item["product_id"]},
+            {"_id": 0}
+        )
+        if product:
+            # Get distributor info
+            distributor = await db.users.find_one(
+                {"id": product["distributor_id"]},
+                {"_id": 0, "business_name": 1, "rating": 1}
+            )
+            
+            enriched_items.append({
+                "id": item["id"],
+                "added_at": item["added_at"].isoformat() if isinstance(item["added_at"], datetime) else item["added_at"],
+                "product": {
+                    "id": product["id"],
+                    "name": product["name"],
+                    "price": product["price"],
+                    "images": product.get("images", []),
+                    "category": product.get("category", ""),
+                    "brand": product.get("brand", ""),
+                    "unit": product.get("unit", "piece"),
+                    "stock_quantity": product.get("stock_quantity", 0),
+                    "active": product.get("active", True),
+                    "distributor_name": distributor.get("business_name", "Unknown") if distributor else "Unknown"
+                }
+            })
+    
+    return enriched_items
+
+@api_router.post("/wishlist/{product_id}")
+async def add_to_wishlist(
+    product_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Add a product to wishlist"""
+    # Check if product exists
+    product = await db.products.find_one({"id": product_id}, {"_id": 0})
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Check if already in wishlist
+    existing = await db.wishlist.find_one({
+        "user_id": current_user["id"],
+        "product_id": product_id
+    })
+    
+    if existing:
+        return {"message": "Product already in wishlist", "id": existing["id"]}
+    
+    # Add to wishlist
+    wishlist_item = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "product_id": product_id,
+        "added_at": datetime.now(timezone.utc)
+    }
+    
+    await db.wishlist.insert_one(wishlist_item)
+    
+    return {
+        "message": "Added to wishlist",
+        "id": wishlist_item["id"],
+        "product_name": product["name"]
+    }
+
+@api_router.delete("/wishlist/{product_id}")
+async def remove_from_wishlist(
+    product_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Remove a product from wishlist"""
+    result = await db.wishlist.delete_one({
+        "user_id": current_user["id"],
+        "product_id": product_id
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not in wishlist")
+    
+    return {"message": "Removed from wishlist"}
+
+@api_router.get("/wishlist/check/{product_id}")
+async def check_wishlist(
+    product_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Check if product is in wishlist"""
+    exists = await db.wishlist.find_one({
+        "user_id": current_user["id"],
+        "product_id": product_id
+    })
+    
+    return {"in_wishlist": exists is not None}
+
+# ==================== PRODUCT REVIEWS ENDPOINTS ====================
+
+@api_router.get("/products/{product_id}/reviews")
+async def get_product_reviews(product_id: str):
+    """Get all reviews for a product"""
+    reviews = await db.product_reviews.find(
+        {"product_id": product_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Enrich with reviewer info
+    enriched_reviews = []
+    for review in reviews:
+        reviewer = await db.users.find_one(
+            {"id": review["user_id"]},
+            {"_id": 0, "name": 1, "business_name": 1, "profile_image": 1}
+        )
+        
+        enriched_reviews.append({
+            **review,
+            "created_at": review["created_at"].isoformat() if isinstance(review["created_at"], datetime) else review["created_at"],
+            "reviewer_name": reviewer.get("name", "Anonymous") if reviewer else "Anonymous",
+            "reviewer_business": reviewer.get("business_name", "") if reviewer else "",
+            "reviewer_image": reviewer.get("profile_image", "") if reviewer else ""
+        })
+    
+    # Calculate stats
+    if reviews:
+        avg_rating = sum(r["rating"] for r in reviews) / len(reviews)
+        rating_counts = {i: sum(1 for r in reviews if r["rating"] == i) for i in range(1, 6)}
+    else:
+        avg_rating = 0
+        rating_counts = {i: 0 for i in range(1, 6)}
+    
+    return {
+        "reviews": enriched_reviews,
+        "total_reviews": len(reviews),
+        "average_rating": round(avg_rating, 1),
+        "rating_distribution": rating_counts
+    }
+
+@api_router.post("/products/{product_id}/reviews")
+async def create_product_review(
+    product_id: str,
+    review_data: ProductReviewCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a review for a product"""
+    # Validate product exists
+    product = await db.products.find_one({"id": product_id}, {"_id": 0})
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Validate rating
+    if not 1 <= review_data.rating <= 5:
+        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5")
+    
+    # Check if user already reviewed this product
+    existing = await db.product_reviews.find_one({
+        "product_id": product_id,
+        "user_id": current_user["id"]
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="You have already reviewed this product")
+    
+    # Check if user has purchased this product (for verified purchase badge)
+    has_purchased = await db.orders.find_one({
+        "retailer_id": current_user["id"],
+        "products.product_id": product_id,
+        "status": "delivered"
+    })
+    
+    # Create review
+    review = {
+        "id": str(uuid.uuid4()),
+        "product_id": product_id,
+        "user_id": current_user["id"],
+        "rating": review_data.rating,
+        "title": review_data.title,
+        "comment": review_data.comment,
+        "verified_purchase": has_purchased is not None,
+        "helpful_count": 0,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.product_reviews.insert_one(review)
+    
+    # Update product's average rating
+    all_reviews = await db.product_reviews.find(
+        {"product_id": product_id},
+        {"rating": 1}
+    ).to_list(1000)
+    
+    if all_reviews:
+        avg_rating = sum(r["rating"] for r in all_reviews) / len(all_reviews)
+        await db.products.update_one(
+            {"id": product_id},
+            {"$set": {"average_rating": round(avg_rating, 1), "total_reviews": len(all_reviews)}}
+        )
+    
+    return {
+        "message": "Review submitted successfully",
+        "review_id": review["id"],
+        "verified_purchase": review["verified_purchase"]
+    }
+
+@api_router.post("/reviews/{review_id}/helpful")
+async def mark_review_helpful(
+    review_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark a review as helpful"""
+    result = await db.product_reviews.update_one(
+        {"id": review_id},
+        {"$inc": {"helpful_count": 1}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Review not found")
+    
+    return {"message": "Marked as helpful"}
+
+# ==================== ORDER TRACKING ENDPOINTS ====================
+
+@api_router.get("/orders/{order_id}/tracking")
+async def get_order_tracking(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get detailed order tracking information"""
+    # Find order (check both retailer and distributor access)
+    order = await db.orders.find_one(
+        {
+            "id": order_id,
+            "$or": [
+                {"retailer_id": current_user["id"]},
+                {"distributor_id": current_user["id"]}
+            ]
+        },
+        {"_id": 0}
+    )
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Get product details
+    enriched_products = []
+    for item in order.get("products", []):
+        product = await db.products.find_one(
+            {"id": item["product_id"]},
+            {"_id": 0, "name": 1, "images": 1, "brand": 1}
+        )
+        enriched_products.append({
+            **item,
+            "product_name": product.get("name", "Unknown") if product else "Unknown",
+            "product_image": product.get("images", [""])[0] if product and product.get("images") else "",
+            "brand": product.get("brand", "") if product else ""
+        })
+    
+    # Get retailer and distributor info
+    retailer = await db.users.find_one(
+        {"id": order["retailer_id"]},
+        {"_id": 0, "name": 1, "business_name": 1, "phone": 1, "address": 1, "city": 1}
+    )
+    
+    distributor = await db.users.find_one(
+        {"id": order["distributor_id"]},
+        {"_id": 0, "name": 1, "business_name": 1, "phone": 1, "address": 1, "city": 1}
+    )
+    
+    # Format status history
+    status_history = order.get("status_history", [])
+    if not status_history:
+        # Create initial status if none exists
+        status_history = [{
+            "status": "pending",
+            "timestamp": order["created_at"].isoformat() if isinstance(order["created_at"], datetime) else order["created_at"],
+            "note": "Order placed",
+            "location": retailer.get("city", "") if retailer else ""
+        }]
+    else:
+        # Convert timestamps to strings
+        for entry in status_history:
+            if isinstance(entry.get("timestamp"), datetime):
+                entry["timestamp"] = entry["timestamp"].isoformat()
+    
+    return {
+        "order_id": order["id"],
+        "status": order["status"],
+        "payment_status": order["payment_status"],
+        "total_amount": order["total_amount"],
+        "tracking_number": order.get("tracking_number"),
+        "estimated_delivery": order.get("estimated_delivery").isoformat() if order.get("estimated_delivery") and isinstance(order.get("estimated_delivery"), datetime) else order.get("estimated_delivery"),
+        "created_at": order["created_at"].isoformat() if isinstance(order["created_at"], datetime) else order["created_at"],
+        "updated_at": order["updated_at"].isoformat() if isinstance(order["updated_at"], datetime) else order["updated_at"],
+        "products": enriched_products,
+        "retailer": retailer,
+        "distributor": distributor,
+        "status_history": status_history,
+        "shipping_address": order.get("shipping_address") or (f"{retailer.get('address', '')}, {retailer.get('city', '')}" if retailer else "")
+    }
+
+@api_router.get("/orders/active")
+async def get_active_orders(current_user: dict = Depends(get_current_user)):
+    """Get all active orders for tracking"""
+    query_field = "retailer_id" if current_user["user_type"] == "retailer" else "distributor_id"
+    
+    orders = await db.orders.find(
+        {
+            query_field: current_user["id"],
+            "status": {"$nin": ["delivered", "cancelled"]}
+        },
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    
+    enriched_orders = []
+    for order in orders:
+        # Get first product image for preview
+        first_product = order.get("products", [{}])[0] if order.get("products") else {}
+        product = await db.products.find_one(
+            {"id": first_product.get("product_id", "")},
+            {"_id": 0, "name": 1, "images": 1}
+        ) if first_product.get("product_id") else None
+        
+        # Get counterparty info
+        counterparty_id = order["distributor_id"] if current_user["user_type"] == "retailer" else order["retailer_id"]
+        counterparty = await db.users.find_one(
+            {"id": counterparty_id},
+            {"_id": 0, "business_name": 1}
+        )
+        
+        enriched_orders.append({
+            "id": order["id"],
+            "status": order["status"],
+            "payment_status": order["payment_status"],
+            "total_amount": order["total_amount"],
+            "items_count": len(order.get("products", [])),
+            "created_at": order["created_at"].isoformat() if isinstance(order["created_at"], datetime) else order["created_at"],
+            "tracking_number": order.get("tracking_number"),
+            "estimated_delivery": order.get("estimated_delivery").isoformat() if order.get("estimated_delivery") and isinstance(order.get("estimated_delivery"), datetime) else order.get("estimated_delivery"),
+            "preview_image": product.get("images", [""])[0] if product and product.get("images") else "",
+            "preview_name": product.get("name", "Multiple Products") if product else "Multiple Products",
+            "counterparty_name": counterparty.get("business_name", "Unknown") if counterparty else "Unknown"
+        })
+    
+    return enriched_orders
+
+class OrderStatusUpdateRequest(BaseModel):
+    status: str
+    note: Optional[str] = None
+    location: Optional[str] = None
+    tracking_number: Optional[str] = None
+    estimated_delivery: Optional[str] = None
+
+@api_router.put("/orders/{order_id}/status")
+async def update_order_status(
+    order_id: str,
+    status_update: OrderStatusUpdateRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update order status (distributors only)"""
+    if current_user["user_type"] != "distributor":
+        raise HTTPException(status_code=403, detail="Only distributors can update order status")
+    
+    # Validate status
+    valid_statuses = ["pending", "confirmed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"]
+    if status_update.status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+    
+    # Find order
+    order = await db.orders.find_one(
+        {"id": order_id, "distributor_id": current_user["id"]},
+        {"_id": 0}
+    )
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Create status history entry
+    status_entry = {
+        "status": status_update.status,
+        "timestamp": datetime.now(timezone.utc),
+        "note": status_update.note or f"Order {status_update.status}",
+        "location": status_update.location
+    }
+    
+    # Build update dict
+    update_dict = {
+        "status": status_update.status,
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    if status_update.tracking_number:
+        update_dict["tracking_number"] = status_update.tracking_number
+    
+    if status_update.estimated_delivery:
+        try:
+            update_dict["estimated_delivery"] = datetime.fromisoformat(status_update.estimated_delivery.replace('Z', '+00:00'))
+        except:
+            pass
+    
+    # Update order
+    await db.orders.update_one(
+        {"id": order_id},
+        {
+            "$set": update_dict,
+            "$push": {"status_history": status_entry}
+        }
+    )
+    
+    # Get retailer for notification (could send SMS/email here)
+    retailer = await db.users.find_one(
+        {"id": order["retailer_id"]},
+        {"_id": 0, "name": 1, "email": 1}
+    )
+    
+    return {
+        "message": f"Order status updated to {status_update.status}",
+        "order_id": order_id,
+        "new_status": status_update.status,
+        "retailer_notified": retailer.get("email") if retailer else None
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
