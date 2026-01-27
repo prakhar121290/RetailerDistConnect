@@ -245,8 +245,8 @@ const LandingPage = ({ onGetStarted }) => {
                 </div>
               </div>
               
-              <div className={`relative ${isVisible ? 'animate-slide-up' : 'opacity-0 translate-y-8'}`}>
-                <div className="relative z-10">
+              <div className={`relative mt-8 lg:mt-0 ${isVisible ? 'animate-slide-up' : 'opacity-0 translate-y-8'}`}>
+                <div className="relative z-10 mx-4 sm:mx-8 lg:mx-0">
                   <img 
                     src="https://images.unsplash.com/photo-1685358332341-f1e6d357dfa7?w=800&h=600&fit=crop" 
                     alt="Happy parent and child using baby care products in a modern, safe environment"
@@ -257,30 +257,30 @@ const LandingPage = ({ onGetStarted }) => {
                     height="600"
                   />
                 </div>
-                <div className="absolute -top-4 -left-4 w-full h-full bg-secondary/20 rounded-3xl -z-10 animate-pulse-soft" aria-hidden="true"></div>
-                <div className="absolute -bottom-4 -right-4 w-full h-full bg-accent/20 rounded-3xl -z-20 animate-pulse-soft animation-delay-1000" aria-hidden="true"></div>
+                <div className="absolute top-4 left-4 sm:top-0 sm:left-0 lg:-top-4 lg:-left-4 w-[calc(100%-2rem)] sm:w-full h-full bg-secondary/20 rounded-3xl -z-10 animate-pulse-soft" aria-hidden="true"></div>
+                <div className="absolute bottom-4 right-4 sm:bottom-0 sm:right-0 lg:-bottom-4 lg:-right-4 w-[calc(100%-2rem)] sm:w-full h-full bg-accent/20 rounded-3xl -z-20 animate-pulse-soft animation-delay-1000" aria-hidden="true"></div>
                 
-                {/* Floating Trust Elements */}
-                <div className="absolute -top-6 -right-6 bg-white/90 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-500">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-secondary/20 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-5 h-5 text-secondary" aria-hidden="true" />
+                {/* Floating Trust Elements - Positioned inside image bounds on mobile */}
+                <div className="absolute top-2 right-2 sm:top-4 sm:right-4 lg:-top-6 lg:-right-6 bg-white/95 backdrop-blur-sm rounded-xl p-2 sm:p-3 lg:p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-500 z-20">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-secondary/20 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-secondary" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="font-semibold text-sm text-foreground">Verified</div>
-                      <div className="text-xs text-muted-foreground">Quality Products</div>
+                      <div className="font-semibold text-xs sm:text-sm text-foreground">Verified</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground">Quality Products</div>
                     </div>
                   </div>
                 </div>
                 
-                <div className="absolute -bottom-6 -left-6 bg-white/90 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-1500">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
-                      <TrendingUp className="w-5 h-5 text-primary" aria-hidden="true" />
+                <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 lg:-bottom-6 lg:-left-6 bg-white/95 backdrop-blur-sm rounded-xl p-2 sm:p-3 lg:p-4 shadow-lg border border-white/20 animate-bounce-gentle animation-delay-1500 z-20">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="font-semibold text-sm text-foreground">98%</div>
-                      <div className="text-xs text-muted-foreground">Success Rate</div>
+                      <div className="font-semibold text-xs sm:text-sm text-foreground">98%</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground">Success Rate</div>
                     </div>
                   </div>
                 </div>
