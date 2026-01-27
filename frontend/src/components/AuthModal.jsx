@@ -103,28 +103,28 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0" data-testid="auth-modal" aria-describedby="auth-modal-description">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-modal border-0 [&>button]:hidden" data-testid="auth-modal" aria-describedby="auth-modal-description">
         <DialogHeader className="pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
                 <Heart className="w-6 h-6 text-white" />
               </div>
-              <DialogTitle className="font-heading text-2xl font-bold text-foreground">
+              <DialogTitle className="font-heading text-xl sm:text-2xl font-bold text-foreground">
                 Welcome to BabyConnect
               </DialogTitle>
             </div>
             <Button
               variant="ghost"
-              size="sm"
+              size="icon"
               onClick={onClose}
-              className="text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 flex-shrink-0"
               data-testid="close-modal-btn"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </Button>
           </div>
-          <p id="auth-modal-description" className="text-muted-foreground">
+          <p id="auth-modal-description" className="text-sm sm:text-base text-muted-foreground mt-2">
             {activeTab === 'login' 
               ? 'Sign in to access your dashboard and connect with business partners.'
               : 'Join India\'s leading baby care B2B marketplace and grow your business.'
@@ -134,10 +134,10 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 bg-muted/50 rounded-full p-1" data-testid="auth-tabs">
-            <TabsTrigger value="login" className="rounded-full font-medium" data-testid="login-tab">
+            <TabsTrigger value="login" className="rounded-full font-medium text-sm sm:text-base" data-testid="login-tab">
               Sign In
             </TabsTrigger>
-            <TabsTrigger value="register" className="rounded-full font-medium" data-testid="register-tab">
+            <TabsTrigger value="register" className="rounded-full font-medium text-sm sm:text-base" data-testid="register-tab">
               Create Account
             </TabsTrigger>
           </TabsList>
@@ -145,9 +145,11 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
           <TabsContent value="login" className="space-y-6">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="login-email" className="font-medium">Email Address</Label>
+                <Label htmlFor="login-email" className="font-medium text-sm">Email Address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                    <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                  </div>
                   <Input
                     id="login-email"
                     name="email"
@@ -155,7 +157,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-10"
+                    className="input-field pl-12"
                     required
                     data-testid="login-email-input"
                   />
@@ -163,9 +165,11 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="login-password" className="font-medium">Password</Label>
+                <Label htmlFor="login-password" className="font-medium text-sm">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                  </div>
                   <Input
                     id="login-password"
                     name="password"
@@ -173,7 +177,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-10"
+                    className="input-field pl-12"
                     required
                     data-testid="login-password-input"
                   />
@@ -182,7 +186,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               
               <Button 
                 type="submit" 
-                className="w-full btn-primary text-lg py-6"
+                className="w-full btn-primary text-base sm:text-lg py-5 sm:py-6"
                 disabled={loading}
                 data-testid="login-submit-btn"
               >
@@ -201,51 +205,51 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
           <TabsContent value="register" className="space-y-6">
             {/* User Type Selection */}
             <Card className="border-border/50">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-heading">I am a...</CardTitle>
+              <CardHeader className="pb-3 px-4 sm:px-6">
+                <CardTitle className="text-base sm:text-lg font-heading">I am a...</CardTitle>
               </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-2 gap-3">
+              <CardContent className="pt-0 px-4 sm:px-6">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <div 
                     onClick={() => handleUserTypeChange('retailer')}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 hover:shadow-md ${
+                    className={`p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 hover:shadow-md ${
                       userType === 'retailer' 
                         ? 'border-primary bg-primary/5' 
                         : 'border-border hover:border-primary/50'
                     }`}
                     data-testid="user-type-retailer"
                   >
-                    <div className="flex flex-col items-center space-y-3">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                    <div className="flex flex-col items-center space-y-2 sm:space-y-3">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${
                         userType === 'retailer' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                       }`}>
-                        <Store className="w-6 h-6" />
+                        <Store className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       <div className="text-center">
-                        <div className="font-medium text-foreground">Retailer</div>
-                        <div className="text-xs text-muted-foreground">I want to buy products</div>
+                        <div className="font-medium text-sm sm:text-base text-foreground">Retailer</div>
+                        <div className="text-[10px] sm:text-xs text-muted-foreground">I want to buy products</div>
                       </div>
                     </div>
                   </div>
                   
                   <div 
                     onClick={() => handleUserTypeChange('distributor')}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 hover:shadow-md ${
+                    className={`p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 hover:shadow-md ${
                       userType === 'distributor' 
                         ? 'border-primary bg-primary/5' 
                         : 'border-border hover:border-primary/50'
                     }`}
                     data-testid="user-type-distributor"
                   >
-                    <div className="flex flex-col items-center space-y-3">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                    <div className="flex flex-col items-center space-y-2 sm:space-y-3">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${
                         userType === 'distributor' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                       }`}>
-                        <Truck className="w-6 h-6" />
+                        <Truck className="w-5 h-5 sm:w-6 sm:h-6" />
                       </div>
                       <div className="text-center">
-                        <div className="font-medium text-foreground">Distributor</div>
-                        <div className="text-xs text-muted-foreground">I want to sell products</div>
+                        <div className="font-medium text-sm sm:text-base text-foreground">Distributor</div>
+                        <div className="text-[10px] sm:text-xs text-muted-foreground">I want to sell products</div>
                       </div>
                     </div>
                   </div>
@@ -254,18 +258,20 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
             </Card>
 
             <form onSubmit={handleRegister} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="font-medium">Full Name</Label>
+                  <Label htmlFor="name" className="font-medium text-sm">Full Name</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                      <User className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                    </div>
                     <Input
                       id="name"
                       name="name"
                       placeholder="Your full name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="input-field pl-10"
+                      className="input-field pl-12"
                       required
                       data-testid="register-name-input"
                     />
@@ -273,16 +279,18 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="font-medium">Phone Number</Label>
+                  <Label htmlFor="phone" className="font-medium text-sm">Phone Number</Label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                      <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                    </div>
                     <Input
                       id="phone"
                       name="phone"
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="input-field pl-10"
+                      className="input-field pl-12"
                       required
                       data-testid="register-phone-input"
                     />
@@ -291,9 +299,11 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="register-email" className="font-medium">Email Address</Label>
+                <Label htmlFor="register-email" className="font-medium text-sm">Email Address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                    <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                  </div>
                   <Input
                     id="register-email"
                     name="email"
@@ -301,7 +311,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="your@email.com"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-10"
+                    className="input-field pl-12"
                     required
                     data-testid="register-email-input"
                   />
@@ -309,9 +319,11 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="register-password" className="font-medium">Password</Label>
+                <Label htmlFor="register-password" className="font-medium text-sm">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                  </div>
                   <Input
                     id="register-password"
                     name="password"
@@ -319,29 +331,31 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Create a strong password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-10"
+                    className="input-field pl-12"
                     required
                     data-testid="register-password-input"
                   />
                 </div>
               </div>
               
-              <Separator className="my-6" />
+              <Separator className="my-4 sm:my-6" />
               
               <div className="space-y-4">
-                <h4 className="font-heading text-lg font-semibold text-foreground">Business Information</h4>
+                <h4 className="font-heading text-base sm:text-lg font-semibold text-foreground">Business Information</h4>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="business_name" className="font-medium">Business Name</Label>
+                  <Label htmlFor="business_name" className="font-medium text-sm">Business Name</Label>
                   <div className="relative">
-                    <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <div className="absolute left-0 top-0 h-full w-12 flex items-center justify-center pointer-events-none">
+                      <Building className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                    </div>
                     <Input
                       id="business_name"
                       name="business_name"
                       placeholder={`Your ${userType} business name`}
                       value={formData.business_name}
                       onChange={handleInputChange}
-                      className="input-field pl-10"
+                      className="input-field pl-12"
                       required
                       data-testid="register-business-name-input"
                     />
@@ -349,25 +363,27 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="address" className="font-medium">Business Address</Label>
+                  <Label htmlFor="address" className="font-medium text-sm">Business Address</Label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
+                    <div className="absolute left-0 top-0 h-12 w-12 flex items-center justify-center pointer-events-none">
+                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                    </div>
                     <Textarea
                       id="address"
                       name="address"
                       placeholder="Complete business address"
                       value={formData.address}
                       onChange={handleInputChange}
-                      className="input-field pl-10 min-h-[60px] resize-none"
+                      className="input-field pl-12 min-h-[60px] resize-none pt-3"
                       required
                       data-testid="register-address-input"
                     />
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="city" className="font-medium">City</Label>
+                    <Label htmlFor="city" className="font-medium text-sm">City</Label>
                     <Input
                       id="city"
                       name="city"
@@ -381,7 +397,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="pincode" className="font-medium">Pincode</Label>
+                    <Label htmlFor="pincode" className="font-medium text-sm">Pincode</Label>
                     <Input
                       id="pincode"
                       name="pincode"
@@ -396,7 +412,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="state" className="font-medium">State</Label>
+                  <Label htmlFor="state" className="font-medium text-sm">State</Label>
                   <Select name="state" value={formData.state} onValueChange={(value) => setFormData({...formData, state: value})}>
                     <SelectTrigger className="input-field" data-testid="register-state-select">
                       <SelectValue placeholder="Select your state" />
@@ -412,7 +428,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
               
               <Button 
                 type="submit" 
-                className="w-full btn-primary text-lg py-6 mt-8"
+                className="w-full btn-primary text-base sm:text-lg py-5 sm:py-6 mt-6 sm:mt-8"
                 disabled={loading}
                 data-testid="register-submit-btn"
               >
@@ -430,7 +446,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
         </Tabs>
         
         <div className="pt-4 border-t border-border/50">
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-xs sm:text-sm text-muted-foreground">
             By continuing, you agree to our Terms of Service and Privacy Policy.
           </p>
         </div>
