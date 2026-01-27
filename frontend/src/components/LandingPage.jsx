@@ -744,6 +744,7 @@ const LandingPage = ({ onGetStarted }) => {
           </div>
         </div>
       </footer>
+      </main>
     </div>
   );
 };
