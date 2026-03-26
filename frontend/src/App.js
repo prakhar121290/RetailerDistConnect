@@ -204,6 +204,30 @@ function App() {
                 <Navigate to="/" replace />
             } 
           />
+          <Route 
+            path="/products/manage" 
+            element={
+              user ? 
+                <ProductManagement user={user} onLogout={handleLogout} token={token} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/directory" 
+            element={
+              user ? 
+                <UserDirectory user={user} onLogout={handleLogout} token={token} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
+          <Route 
+            path="/checkout" 
+            element={
+              user ? 
+                <CheckoutPage user={user} onLogout={handleLogout} token={token} /> : 
+                <Navigate to="/" replace />
+            } 
+          />
         </Routes>
       </BrowserRouter>
 
