@@ -53,8 +53,8 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
   };
 
   const validatePincode = (pincode) => {
-    const pincodeDigits = pincode.replace(/\D/g, '');
-    return pincodeDigits.length === 6;
+    // Pincode must be exactly 6 digits (numbers only)
+    return /^\d{6}$/.test(pincode);
   };
 
   const validatePassword = (password) => {
@@ -63,7 +63,14 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    
+    // For pincode, only allow numeric input
+    if (name === 'pincode') {
+      const numericValue = value.replace(/\D/g, '').slice(0, 6);
+      setFormData({ ...formData, [name]: numericValue });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
     
     // Clear error when user starts typing
     if (errors[name]) {
