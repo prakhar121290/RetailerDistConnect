@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,10 +21,10 @@ import {
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const QuickReorder = ({ token }) => {
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOrder, setExpandedOrder] = useState(null);
-  const [reorderingId, setReorderingId] = useState(null);
 
   const fetchOrderHistory = useCallback(async () => {
     try {
