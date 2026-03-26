@@ -1997,19 +1997,31 @@ async def create_order_checkout(
     
     # Create Stripe checkout session
     try:
-        host_url = os.environ.get('HOST_URL', 'http://localhost:3000/')
-        if not host_url.endswith('/'):
-            host_url += '/'
+        # Get origin from request headers dynamically (works across all environments)
+        origin = request.headers.get('origin')
+        if not origin:
+            referer = request.headers.get('referer', '')
+            if referer:
+                # Extract origin from referer (e.g., https://example.com/page -> https://example.com)
+                from urllib.parse import urlparse
+                parsed = urlparse(referer)
+                origin = f"{parsed.scheme}://{parsed.netloc}"
+        if not origin:
+            # Fallback to HOST_URL environment variable
+            origin = os.environ.get('HOST_URL', 'http://localhost:3000')
         
-        webhook_url = f"{host_url}api/webhook/stripe"
+        # Ensure no trailing slash
+        origin = origin.rstrip('/')
+        
+        webhook_url = f"{origin}/api/webhook/stripe"
         stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
         
         # Use amount instead of line_items for simpler checkout
         checkout_request = CheckoutSessionRequest(
             amount=int(total_with_gst),  # Amount in INR
             currency="inr",
-            success_url=f"{host_url}orders/payment/success?order_id={order_id}",
-            cancel_url=f"{host_url}orders/payment/cancel?order_id={order_id}",
+            success_url=f"{origin}/orders/payment/success?order_id={order_id}",
+            cancel_url=f"{origin}/orders/payment/cancel?order_id={order_id}",
             metadata={"order_id": order_id, "type": "product_order"}
         )
         
