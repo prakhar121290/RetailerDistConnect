@@ -250,26 +250,17 @@ const QuickReorder = ({ token }) => {
 
                 {/* Quick Reorder Button */}
                 <Button
-                  onClick={() => handleQuickReorder(order.id)}
-                  disabled={reorderingId === order.id || !order.products.some(p => p.is_available)}
+                  onClick={() => handleQuickReorder(order)}
+                  disabled={!order.products.some(p => p.is_available)}
                   className="w-full"
                   data-testid={`reorder-btn-${order.id}`}
                 >
-                  {reorderingId === order.id ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Placing Order...
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingCart className="w-4 h-4 mr-2" />
-                      Reorder Now
-                      {order.products.some(p => !p.is_available) && (
-                        <span className="ml-2 text-xs opacity-75">
-                          (available items only)
-                        </span>
-                      )}
-                    </>
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Reorder Now
+                  {order.products.some(p => !p.is_available) && (
+                    <span className="ml-2 text-xs opacity-75">
+                      (available items only)
+                    </span>
                   )}
                 </Button>
               </div>
