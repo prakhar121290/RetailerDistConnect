@@ -128,7 +128,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
     }
     
     if (!validateEmail(formData.email)) {
-      newErrors.email = 'Please enter a valid email address (must contain @ and .)';
+      newErrors.email = 'Enter a valid email address';
     }
     
     if (!validatePassword(formData.password)) {
