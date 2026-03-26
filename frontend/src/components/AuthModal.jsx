@@ -400,12 +400,11 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                   <Input
                     id="register-email"
                     name="email"
-                    type="email"
+                    type="text"
                     placeholder="your@email.com"
                     value={formData.email}
                     onChange={handleInputChange}
                     className={`input-field pl-10 sm:pl-10 ${errors.email ? 'border-red-500' : ''}`}
-                    required
                     data-testid="register-email-input"
                   />
                 </div>
@@ -424,8 +423,6 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     value={formData.password}
                     onChange={handleInputChange}
                     className={`input-field pl-10 sm:pl-10 ${errors.password ? 'border-red-500' : ''}`}
-                    required
-                    minLength={6}
                     data-testid="register-password-input"
                   />
                 </div>
