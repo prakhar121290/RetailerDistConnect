@@ -1328,13 +1328,15 @@ async def quick_reorder(
 class OrderCreateRequest(BaseModel):
     distributor_id: str
     products: List[Dict[str, Any]]  # [{product_id, quantity}]
+    shipping_address: Optional[str] = None
+    payment_method: Optional[str] = "pending"  # pending, cod, online
 
 @api_router.post("/orders/create")
 async def create_order(
     order_data: OrderCreateRequest,
     current_user: dict = Depends(get_current_user)
 ):
-    """Create a new order"""
+    """Create a new order (COD or pending payment)"""
     if current_user["user_type"] != "retailer":
         raise HTTPException(status_code=403, detail="Only retailers can place orders")
     
@@ -1361,34 +1363,59 @@ async def create_order(
                 detail=f"Product {item['product_id']} not found or not available from this distributor"
             )
         
-        item_total = product["price"] * item["quantity"]
+        quantity = item.get("quantity", 1)
+        item_total = product["price"] * quantity
         order_products.append({
             "product_id": item["product_id"],
-            "quantity": item["quantity"],
-            "price": product["price"]
+            "quantity": quantity,
+            "price": product["price"],
+            "name": product.get("name", "Unknown Product")
         })
         total_amount += item_total
     
+    # Add GST
+    gst_amount = total_amount * 0.18
+    total_with_gst = total_amount + gst_amount
+    
+    # Determine payment status based on method
+    payment_method = order_data.payment_method or "pending"
+    payment_status = "cod_pending" if payment_method == "cod" else "pending"
+    order_status = "confirmed" if payment_method == "cod" else "pending"
+    
     # Create order
+    order_id = str(uuid.uuid4())
     new_order = {
-        "id": str(uuid.uuid4()),
+        "id": order_id,
         "retailer_id": current_user["id"],
         "distributor_id": order_data.distributor_id,
         "products": order_products,
-        "total_amount": total_amount,
-        "status": "pending",
-        "payment_status": "pending",
+        "subtotal": total_amount,
+        "gst_amount": gst_amount,
+        "total_amount": total_with_gst,
+        "status": order_status,
+        "payment_status": payment_status,
+        "payment_method": payment_method,
+        "shipping_address": order_data.shipping_address or current_user.get("address", ""),
         "created_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc)
+        "updated_at": datetime.now(timezone.utc),
+        "status_history": [{
+            "status": order_status,
+            "timestamp": datetime.now(timezone.utc),
+            "note": "Order placed with COD" if payment_method == "cod" else "Order created, awaiting payment",
+            "location": current_user.get("city", "")
+        }]
     }
     
     await db.orders.insert_one(new_order)
     
     return {
         "message": "Order created successfully",
-        "order_id": new_order["id"],
-        "total_amount": total_amount,
-        "items_count": len(order_products)
+        "id": order_id,
+        "order_id": order_id,
+        "total_amount": total_with_gst,
+        "items_count": len(order_products),
+        "payment_method": payment_method,
+        "status": order_status
     }
 
 # ==================== WISHLIST ENDPOINTS ====================
