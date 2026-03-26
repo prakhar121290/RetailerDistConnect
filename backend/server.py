@@ -1879,7 +1879,7 @@ async def update_order_status(
                 try:
                     dt = datetime.fromisoformat(status_update.estimated_delivery.replace('Z', '+00:00'))
                     delivery_date = dt.strftime('%d %b')
-                except:
+                except ValueError:
                     delivery_date = "soon"
             
             message = template.format(
