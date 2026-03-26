@@ -353,28 +353,31 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                       placeholder="Your full name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="input-field pl-10 sm:pl-12"
+                      className={`input-field pl-10 sm:pl-10 ${errors.name ? 'border-red-500' : ''}`}
                       required
                       data-testid="register-name-input"
                     />
                   </div>
+                  {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="font-medium text-sm">Phone Number</Label>
+                  <Label htmlFor="phone" className="font-medium text-sm">Phone Number (10 digits)</Label>
                   <div className="relative flex items-center">
                     <Phone className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                     <Input
                       id="phone"
                       name="phone"
-                      placeholder="+91 98765 43210"
+                      placeholder="9876543210"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="input-field pl-10 sm:pl-12"
+                      className={`input-field pl-10 sm:pl-10 ${errors.phone ? 'border-red-500' : ''}`}
                       required
+                      maxLength={10}
                       data-testid="register-phone-input"
                     />
                   </div>
+                  {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                 </div>
               </div>
               
@@ -389,15 +392,16 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="your@email.com"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-10 sm:pl-12"
+                    className={`input-field pl-10 sm:pl-10 ${errors.email ? 'border-red-500' : ''}`}
                     required
                     data-testid="register-email-input"
                   />
                 </div>
+                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="register-password" className="font-medium text-sm">Password</Label>
+                <Label htmlFor="register-password" className="font-medium text-sm">Password (min 6 characters)</Label>
                 <div className="relative flex items-center">
                   <Lock className="absolute left-3 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none z-10" />
                   <Input
@@ -407,11 +411,13 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Create a strong password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-10 sm:pl-12"
+                    className={`input-field pl-10 sm:pl-10 ${errors.password ? 'border-red-500' : ''}`}
                     required
+                    minLength={6}
                     data-testid="register-password-input"
                   />
                 </div>
+                {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
               </div>
               
               <Separator className="my-4 sm:my-6" />
@@ -429,11 +435,12 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                       placeholder={`Your ${userType} business name`}
                       value={formData.business_name}
                       onChange={handleInputChange}
-                      className="input-field pl-10 sm:pl-12"
+                      className={`input-field pl-10 sm:pl-10 ${errors.business_name ? 'border-red-500' : ''}`}
                       required
                       data-testid="register-business-name-input"
                     />
                   </div>
+                  {errors.business_name && <p className="text-red-500 text-xs mt-1">{errors.business_name}</p>}
                 </div>
                 
                 <div className="space-y-2">
@@ -446,11 +453,12 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                       placeholder="Complete business address"
                       value={formData.address}
                       onChange={handleInputChange}
-                      className="input-field pl-10 sm:pl-12 min-h-[60px] resize-none"
+                      className={`input-field pl-10 sm:pl-10 min-h-[60px] resize-none ${errors.address ? 'border-red-500' : ''}`}
                       required
                       data-testid="register-address-input"
                     />
                   </div>
+                  {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -462,31 +470,34 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                       placeholder="City"
                       value={formData.city}
                       onChange={handleInputChange}
-                      className="input-field"
+                      className={`input-field ${errors.city ? 'border-red-500' : ''}`}
                       required
                       data-testid="register-city-input"
                     />
+                    {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="pincode" className="font-medium text-sm">Pincode</Label>
+                    <Label htmlFor="pincode" className="font-medium text-sm">Pincode (6 digits)</Label>
                     <Input
                       id="pincode"
                       name="pincode"
                       placeholder="123456"
                       value={formData.pincode}
                       onChange={handleInputChange}
-                      className="input-field"
+                      className={`input-field ${errors.pincode ? 'border-red-500' : ''}`}
                       required
+                      maxLength={6}
                       data-testid="register-pincode-input"
                     />
+                    {errors.pincode && <p className="text-red-500 text-xs mt-1">{errors.pincode}</p>}
                   </div>
                 </div>
                 
                 <div className="space-y-2">
                   <Label htmlFor="state" className="font-medium text-sm">State</Label>
-                  <Select name="state" value={formData.state} onValueChange={(value) => setFormData({...formData, state: value})}>
-                    <SelectTrigger className="input-field" data-testid="register-state-select">
+                  <Select name="state" value={formData.state} onValueChange={(value) => { setFormData({...formData, state: value}); if (errors.state) setErrors({...errors, state: ''}); }}>
+                    <SelectTrigger className={`input-field ${errors.state ? 'border-red-500' : ''}`} data-testid="register-state-select">
                       <SelectValue placeholder="Select your state" />
                     </SelectTrigger>
                     <SelectContent className="z-[60]">
@@ -495,6 +506,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                       ))}
                     </SelectContent>
                   </Select>
+                  {errors.state && <p className="text-red-500 text-xs mt-1">{errors.state}</p>}
                 </div>
               </div>
               
