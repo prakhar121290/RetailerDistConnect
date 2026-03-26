@@ -1,11 +1,12 @@
 aiohappyeyeballs==2.6.1
 aiohttp==3.13.3
+argon2-cffi==23.1.0
 aiohttp-retry==2.9.1
+argon2-cffi==23.1.0
 aiosignal==1.4.0
 annotated-types==0.7.0
 anyio==4.12.0
 attrs==25.4.0
-bcrypt==4.0.1
 black==25.12.0
 boto3==1.42.21
 botocore==1.42.21
@@ -66,7 +67,6 @@ oauthlib==3.3.1
 openai==1.99.9
 packaging==25.0
 pandas==2.3.3
-passlib==1.7.4
 pathspec==0.12.1
 pillow==12.1.0
 platformdirs==4.5.1
