@@ -1918,6 +1918,7 @@ class OrderCheckoutRequest(BaseModel):
 @api_router.post("/orders/checkout")
 async def create_order_checkout(
     checkout_data: OrderCheckoutRequest,
+    request: Request,
     current_user: dict = Depends(get_current_user)
 ):
     """Create order and Stripe checkout session for payment"""
