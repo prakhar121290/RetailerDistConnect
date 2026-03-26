@@ -204,7 +204,7 @@ api_router = APIRouter(prefix="/api")
 
 # Helper Functions
 def hash_password(password: str) -> str:
-    """Hash password using argon2 - more secure than bcrypt"""
+    """Hash password using argon2"""
     return ph.hash(password)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
