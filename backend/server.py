@@ -532,6 +532,25 @@ async def create_product(product: ProductCreate, current_user: dict = Depends(ge
     await db.products.insert_one(doc)
     return new_product
 
+@api_router.get("/products/my-products", response_model=List[Product])
+async def get_my_products(current_user: dict = Depends(get_current_user)):
+    """Get all products owned by the current distributor"""
+    if current_user["user_type"] != "distributor":
+        raise HTTPException(status_code=403, detail="Only distributors can view their products")
+    
+    products = await db.products.find(
+        {"distributor_id": current_user["id"]},
+        {"_id": 0}
+    ).to_list(500)
+    
+    for product in products:
+        if isinstance(product.get('created_at'), str):
+            product['created_at'] = datetime.fromisoformat(product['created_at'])
+        if isinstance(product.get('updated_at'), str):
+            product['updated_at'] = datetime.fromisoformat(product['updated_at'])
+    
+    return products
+
 @api_router.get("/products", response_model=List[Product])
 async def get_products(skip: int = 0, limit: int = 50, category: Optional[str] = None):
     query = {"active": True}
