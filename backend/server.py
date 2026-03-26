@@ -204,20 +204,25 @@ api_router = APIRouter(prefix="/api")
 
 # Helper Functions
 def hash_password(password: str) -> str:
-    """Hash password using bcrypt directly"""
-    password_bytes = password.encode('utf-8')
-    salt = bcrypt.gensalt()
-    hashed = bcrypt.hashpw(password_bytes, salt)
-    return hashed.decode('utf-8')
+    """Hash password using argon2 (more secure, no bcrypt/passlib issues)"""
+    return ph.hash(password)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify password using bcrypt directly"""
+    """Verify password using argon2"""
     try:
-        password_bytes = plain_password.encode('utf-8')
-        hashed_bytes = hashed_password.encode('utf-8')
-        return bcrypt.checkpw(password_bytes, hashed_bytes)
-    except Exception:
+        ph.verify(hashed_password, plain_password)
+        return True
+    except VerifyMismatchError:
         return False
+    except Exception:
+        # Handle legacy bcrypt hashes during transition
+        try:
+            import bcrypt
+            password_bytes = plain_password.encode('utf-8')
+            hashed_bytes = hashed_password.encode('utf-8')
+            return bcrypt.checkpw(password_bytes, hashed_bytes)
+        except Exception:
+            return False
 
 def create_access_token(data: dict):
     to_encode = data.copy()
