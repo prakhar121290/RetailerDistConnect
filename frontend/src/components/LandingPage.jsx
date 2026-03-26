@@ -82,7 +82,7 @@ const LandingPage = ({ onGetStarted }) => {
             </div>
             <div>
               <h1 className="font-heading text-2xl font-bold text-foreground">BabyConnect</h1>
-              <p className="text-xs text-muted-foreground -mt-1">Trusted B2B Marketplace</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Trusted B2B Marketplace</p>
             </div>
           </div>
           
