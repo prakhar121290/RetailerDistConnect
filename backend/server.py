@@ -215,14 +215,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     except VerifyMismatchError:
         return False
     except Exception:
-        # Handle legacy bcrypt hashes during transition
-        try:
-            import bcrypt
-            password_bytes = plain_password.encode('utf-8')
-            hashed_bytes = hashed_password.encode('utf-8')
-            return bcrypt.checkpw(password_bytes, hashed_bytes)
-        except Exception:
-            return False
+        return False
 
 def create_access_token(data: dict):
     to_encode = data.copy()
