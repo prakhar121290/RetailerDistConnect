@@ -66,7 +66,12 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
     
     // For pincode, only allow numeric input
     if (name === 'pincode') {
-      const numericValue = value.replace(/\D/g, '').slice(0, 6);
+      // Remove all non-digit characters and limit to 6 digits
+      const numericValue = value.replace(/[^0-9]/g, '').slice(0, 6);
+      setFormData({ ...formData, [name]: numericValue });
+    } else if (name === 'phone') {
+      // For phone, only allow numeric input (10 digits max)
+      const numericValue = value.replace(/[^0-9]/g, '').slice(0, 10);
       setFormData({ ...formData, [name]: numericValue });
     } else {
       setFormData({ ...formData, [name]: value });
