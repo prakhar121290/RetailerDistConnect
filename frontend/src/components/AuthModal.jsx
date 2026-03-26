@@ -171,7 +171,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
         phone: cleanPhone,
         pincode: cleanPincode
       };
-      await axios.post('/api/auth/register', registerData);
+      await axios.post('/auth/register', registerData);
       
       // Auto login after registration
       const loginResponse = await axios.post('/api/auth/login', {
