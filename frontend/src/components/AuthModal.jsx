@@ -27,6 +27,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
   const [activeTab, setActiveTab] = useState('login');
   const [userType, setUserType] = useState('retailer');
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -40,8 +41,34 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
     user_type: 'retailer'
   });
 
+  // Validation functions
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePhone = (phone) => {
+    const phoneDigits = phone.replace(/\D/g, '');
+    return phoneDigits.length === 10;
+  };
+
+  const validatePincode = (pincode) => {
+    const pincodeDigits = pincode.replace(/\D/g, '');
+    return pincodeDigits.length === 6;
+  };
+
+  const validatePassword = (password) => {
+    return password.length >= 6;
+  };
+
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
   };
 
   const handleUserTypeChange = (type) => {
