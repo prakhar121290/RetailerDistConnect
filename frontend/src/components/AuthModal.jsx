@@ -89,7 +89,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
     // Validate login fields
     const newErrors = {};
     if (!validateEmail(formData.email)) {
-      newErrors.email = 'Please enter a valid email address (must contain @ and .)';
+      newErrors.email = 'Enter a valid email address';
     }
     if (!validatePassword(formData.password)) {
       newErrors.password = 'Password must be at least 6 characters';
