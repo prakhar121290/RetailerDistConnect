@@ -1844,7 +1844,7 @@ async def update_order_status(
     if status_update.estimated_delivery:
         try:
             update_dict["estimated_delivery"] = datetime.fromisoformat(status_update.estimated_delivery.replace('Z', '+00:00'))
-        except:
+        except ValueError:
             pass
     
     # Update order
