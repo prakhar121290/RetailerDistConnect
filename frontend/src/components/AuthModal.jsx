@@ -174,7 +174,7 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
       await axios.post('/auth/register', registerData);
       
       // Auto login after registration
-      const loginResponse = await axios.post('/api/auth/login', {
+      const loginResponse = await axios.post('/auth/login', {
         email: formData.email,
         password: formData.password
       });
