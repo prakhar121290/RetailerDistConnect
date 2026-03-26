@@ -3,10 +3,17 @@
 ## Original Problem Statement
 Build a full-stack B2B marketplace application named "BabyConnect" (formerly "Retail Connect") that connects retailers and distributors in the Indian baby care industry. The platform allows retailers to find distributors with the best deals and vice-versa.
 
-## Deployment Status (December 2025)
-- **Target Domain:** www.babymarket-retaildist.com
-- **Status:** READY FOR DEPLOYMENT
+## Deployment Status (March 2026)
+- **Target Domain:** https://babyconnect-retaildist.com (also accessible via www.babyconnect-retaildist.com)
+- **Status:** DEPLOYED & LIVE
 - **Configuration Complete:** ✅ Backend & Frontend .env files configured for production domain
+
+## Latest Updates (March 2026)
+- [x] Fixed user registration/login - corrected API endpoint paths
+- [x] Updated contact info: Phone +91 7011917803, Office: Ghaziabad, Uttar Pradesh, India
+- [x] Removed Emergent badge from index.html
+- [x] Added form validations: Phone (10 digits), Email (@ and .), Pincode (6 digits), Password (min 6 chars)
+- [x] Fixed input padding for fields with icons (pl-10)
 
 ## Core Requirements
 1. **User Authentication**: Retailer and distributor roles with secure login/registration
