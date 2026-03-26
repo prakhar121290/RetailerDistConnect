@@ -704,10 +704,15 @@ async def get_product(product_id: str):
 
 # Distributor Routes
 @api_router.get("/distributors", response_model=List[UserResponse])
-async def get_distributors(skip: int = 0, limit: int = 20, city: Optional[str] = None):
+async def get_distributors(skip: int = 0, limit: int = 20, city: Optional[str] = None, search: Optional[str] = None):
     query = {"user_type": "distributor"}
     if city:
         query["city"] = city
+    if search:
+        query["$or"] = [
+            {"name": {"$regex": search, "$options": "i"}},
+            {"business_name": {"$regex": search, "$options": "i"}}
+        ]
     
     distributors = await db.users.find(query, {"_id": 0, "password": 0}).skip(skip).limit(limit).to_list(limit)
     
@@ -716,6 +721,25 @@ async def get_distributors(skip: int = 0, limit: int = 20, city: Optional[str] =
             distributor['created_at'] = datetime.fromisoformat(distributor['created_at'])
     
     return distributors
+
+@api_router.get("/retailers", response_model=List[UserResponse])
+async def get_retailers(skip: int = 0, limit: int = 20, city: Optional[str] = None, search: Optional[str] = None):
+    query = {"user_type": "retailer"}
+    if city:
+        query["city"] = city
+    if search:
+        query["$or"] = [
+            {"name": {"$regex": search, "$options": "i"}},
+            {"business_name": {"$regex": search, "$options": "i"}}
+        ]
+    
+    retailers = await db.users.find(query, {"_id": 0, "password": 0}).skip(skip).limit(limit).to_list(limit)
+    
+    for retailer in retailers:
+        if isinstance(retailer['created_at'], str):
+            retailer['created_at'] = datetime.fromisoformat(retailer['created_at'])
+    
+    return retailers
 
 # Messaging Routes
 @api_router.post("/messages", response_model=Message)
