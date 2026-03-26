@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,13 +27,16 @@ import {
   GitCompare,
   X,
   Plus,
-  ArrowUpDown
+  ArrowUpDown,
+  Minus,
+  Trash2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
 
-const ProductCard = ({ product, addToComparison, onWishlistToggle, isInWishlist }) => {
+const ProductCard = ({ product, addToComparison, onWishlistToggle, isInWishlist, addToCart, cartQuantity }) => {
   const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [quantity, setQuantity] = useState(product.min_order_quantity || 1);
   
   const handleWishlistClick = async (e) => {
     e.preventDefault();
