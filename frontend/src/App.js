@@ -20,6 +20,9 @@ import Orders from "@/components/Orders";
 import WishlistPage from "@/components/WishlistPage";
 import OrderPaymentSuccess from "@/components/OrderPaymentSuccess";
 import OrderPaymentCancel from "@/components/OrderPaymentCancel";
+import ProductManagement from "@/components/ProductManagement";
+import UserDirectory from "@/components/UserDirectory";
+import CheckoutPage from "@/components/CheckoutPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
