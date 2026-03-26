@@ -78,10 +78,25 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    
+    // Validate login fields
+    const newErrors = {};
+    if (!validateEmail(formData.email)) {
+      newErrors.email = 'Please enter a valid email address (must contain @ and .)';
+    }
+    if (!validatePassword(formData.password)) {
+      newErrors.password = 'Password must be at least 6 characters';
+    }
+    
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+    
     setLoading(true);
     
     try {
-      const response = await axios.post('/auth/login', {
+      const response = await axios.post('/api/auth/login', {
         email: formData.email,
         password: formData.password
       });
