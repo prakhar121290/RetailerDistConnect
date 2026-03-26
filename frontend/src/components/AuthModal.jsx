@@ -489,6 +489,9 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     <Input
                       id="pincode"
                       name="pincode"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       placeholder="123456"
                       value={formData.pincode}
                       onChange={handleInputChange}
