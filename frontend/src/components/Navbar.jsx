@@ -60,7 +60,7 @@ const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
             </div>
             <div>
               <span className="font-heading text-xl font-bold text-foreground">BabyConnect</span>
-              <div className="text-xs text-muted-foreground -mt-1">B2B Marketplace</div>
+              <div className="text-xs text-muted-foreground mt-0.5">B2B Marketplace</div>
             </div>
           </Link>
 
