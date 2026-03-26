@@ -352,6 +352,87 @@ const Marketplace = ({ user, onLogout, token }) => {
     setShowComparison(false);
   };
 
+  // Cart functions
+  const addToCart = (product, quantity = 1) => {
+    const existingItem = cart.find(item => item.id === product.id);
+    
+    if (existingItem) {
+      // Check if different distributor
+      if (cart.length > 0 && cart[0].distributor_id !== product.distributor_id) {
+        toast.error('You can only order from one distributor at a time. Please clear cart first.');
+        return;
+      }
+      setCart(cart.map(item => 
+        item.id === product.id 
+          ? { ...item, quantity: item.quantity + quantity }
+          : item
+      ));
+      toast.success(`Updated quantity for ${product.name}`);
+    } else {
+      // Check if different distributor
+      if (cart.length > 0 && cart[0].distributor_id !== product.distributor_id) {
+        toast.error('You can only order from one distributor at a time. Please clear cart first.');
+        return;
+      }
+      setCart([...cart, {
+        id: product.id,
+        product_id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: quantity,
+        image: product.images?.[0],
+        distributor_id: product.distributor_id,
+        distributor_name: product.distributor_name,
+        brand: product.brand,
+        category: product.category
+      }]);
+      toast.success(`${product.name} added to cart`);
+    }
+    setShowCart(true);
+  };
+
+  const updateCartQuantity = (productId, newQuantity) => {
+    if (newQuantity < 1) {
+      removeFromCart(productId);
+      return;
+    }
+    setCart(cart.map(item => 
+      item.id === productId ? { ...item, quantity: newQuantity } : item
+    ));
+  };
+
+  const removeFromCart = (productId) => {
+    setCart(cart.filter(item => item.id !== productId));
+    toast.success('Item removed from cart');
+  };
+
+  const clearCart = () => {
+    setCart([]);
+    setShowCart(false);
+  };
+
+  const getCartQuantity = (productId) => {
+    const item = cart.find(item => item.id === productId);
+    return item ? item.quantity : 0;
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const proceedToCheckout = () => {
+    if (cart.length === 0) {
+      toast.error('Your cart is empty');
+      return;
+    }
+    navigate('/checkout', {
+      state: {
+        items: cart,
+        distributorId: cart[0].distributor_id,
+        distributorName: cart[0].distributor_name
+      }
+    });
+  };
+
   const categories = [
     'Baby Food', 'Diapers', 'Baby Care', 'Toys', 'Clothing', 'Feeding', 'Health & Safety', 'Baby Gear'
   ];
