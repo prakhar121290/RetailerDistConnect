@@ -620,6 +620,8 @@ const Marketplace = ({ user, onLogout, token }) => {
                         addToComparison={addToComparison}
                         onWishlistToggle={handleWishlistToggle}
                         isInWishlist={wishlistIds.has(product.id)}
+                        addToCart={addToCart}
+                        cartQuantity={getCartQuantity(product.id)}
                       />
                     ))
                   }
