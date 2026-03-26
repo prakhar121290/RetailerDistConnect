@@ -112,14 +112,69 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    
+    // Validate all registration fields
+    const newErrors = {};
+    
+    if (!formData.name.trim()) {
+      newErrors.name = 'Name is required';
+    }
+    
+    if (!validateEmail(formData.email)) {
+      newErrors.email = 'Please enter a valid email address (must contain @ and .)';
+    }
+    
+    if (!validatePassword(formData.password)) {
+      newErrors.password = 'Password must be at least 6 characters';
+    }
+    
+    if (!validatePhone(formData.phone)) {
+      newErrors.phone = 'Phone number must be exactly 10 digits';
+    }
+    
+    if (!formData.business_name.trim()) {
+      newErrors.business_name = 'Business name is required';
+    }
+    
+    if (!formData.address.trim()) {
+      newErrors.address = 'Address is required';
+    }
+    
+    if (!formData.city.trim()) {
+      newErrors.city = 'City is required';
+    }
+    
+    if (!formData.state) {
+      newErrors.state = 'Please select a state';
+    }
+    
+    if (!validatePincode(formData.pincode)) {
+      newErrors.pincode = 'Pincode must be exactly 6 digits';
+    }
+    
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error('Please fix the validation errors');
+      return;
+    }
+    
     setLoading(true);
     
     try {
-      const registerData = { ...formData, user_type: userType };
-      await axios.post('/auth/register', registerData);
+      // Clean phone number to only digits
+      const cleanPhone = formData.phone.replace(/\D/g, '');
+      const cleanPincode = formData.pincode.replace(/\D/g, '');
+      
+      const registerData = { 
+        ...formData, 
+        user_type: userType,
+        phone: cleanPhone,
+        pincode: cleanPincode
+      };
+      await axios.post('/api/auth/register', registerData);
       
       // Auto login after registration
-      const loginResponse = await axios.post('/auth/login', {
+      const loginResponse = await axios.post('/api/auth/login', {
         email: formData.email,
         password: formData.password
       });
