@@ -45,38 +45,34 @@ const QuickReorder = ({ token }) => {
     fetchOrderHistory();
   }, [fetchOrderHistory]);
 
-  const handleQuickReorder = async (orderId) => {
-    try {
-      setReorderingId(orderId);
-      const response = await axios.post(
-        `${API_URL}/api/orders/quick-reorder/${orderId}`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      const { unavailable_products, items_count, total_amount, distributor_name } = response.data;
-      
-      if (unavailable_products && unavailable_products.length > 0) {
-        toast.warning(
-          `Order placed! ${unavailable_products.length} product(s) were unavailable and excluded.`,
-          { duration: 5000 }
-        );
-      } else {
-        toast.success(
-          `Order placed successfully! ${items_count} items from ${distributor_name} - ₹${total_amount.toLocaleString('en-IN')}`,
-          { duration: 4000 }
-        );
-      }
-      
-      // Refresh order history
-      fetchOrderHistory();
-    } catch (error) {
-      console.error('Error reordering:', error);
-      const message = error.response?.data?.detail || 'Failed to place reorder';
-      toast.error(message);
-    } finally {
-      setReorderingId(null);
+  const handleQuickReorder = (order) => {
+    // Filter only available products
+    const availableProducts = order.products
+      .filter(p => p.is_available)
+      .map(p => ({
+        product_id: p.product_id,
+        name: p.product_name,
+        price: p.current_price || p.price,
+        quantity: p.quantity,
+        image: p.product_image,
+        brand: p.brand,
+        category: p.category
+      }));
+    
+    if (availableProducts.length === 0) {
+      toast.error('No available products to reorder');
+      return;
     }
+
+    // Navigate to checkout with items
+    navigate('/checkout', {
+      state: {
+        items: availableProducts,
+        distributorId: order.distributor_id,
+        distributorName: order.distributor?.business_name || 'Distributor',
+        isReorder: true
+      }
+    });
   };
 
   const getStatusColor = (status) => {
