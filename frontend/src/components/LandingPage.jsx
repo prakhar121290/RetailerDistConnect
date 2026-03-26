@@ -568,8 +568,8 @@ const LandingPage = ({ onGetStarted }) => {
                   <Phone className="w-5 h-5 text-primary" aria-hidden="true" />
                   <div>
                     <div className="font-semibold">Call Us</div>
-                    <a href="tel:+918008229227" className="text-background/80 hover:text-white transition-colors">
-                      +91-800-BABY-CARE (2229)
+                    <a href="tel:+917011917803" className="text-background/80 hover:text-white transition-colors">
+                      +91 7011917803
                     </a>
                   </div>
                 </div>
@@ -586,7 +586,7 @@ const LandingPage = ({ onGetStarted }) => {
                   <MapPin className="w-5 h-5 text-accent-foreground" aria-hidden="true" />
                   <div>
                     <div className="font-semibold">Office</div>
-                    <p className="text-background/80">Mumbai, Maharashtra, India</p>
+                    <p className="text-background/80">Ghaziabad, Uttar Pradesh, India</p>
                   </div>
                 </div>
               </div>
@@ -709,7 +709,7 @@ const LandingPage = ({ onGetStarted }) => {
               <h3 className="font-heading font-semibold text-background">Support</h3>
               <nav className="space-y-2">
                 <a href="mailto:help@babyconnect.in" className="block text-sm text-background/80 hover:text-white transition-colors">Help Center</a>
-                <a href="tel:+918008229227" className="block text-sm text-background/80 hover:text-white transition-colors">24/7 Phone Support</a>
+                <a href="tel:+917011917803" className="block text-sm text-background/80 hover:text-white transition-colors">24/7 Phone Support</a>
                 <a href="/privacy-policy" className="block text-sm text-background/80 hover:text-white transition-colors">Privacy Policy</a>
                 <a href="/terms-of-service" className="block text-sm text-background/80 hover:text-white transition-colors">Terms of Service</a>
               </nav>
