@@ -22,20 +22,40 @@ import {
   Search,
   Crown,
   Package,
-  Truck
+  Truck,
+  Users,
+  Box
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Navbar = ({ user, onLogout, currentPage = 'dashboard' }) => {
   const [notifications] = useState(3); // Mock notification count
 
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
-    { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag, path: '/marketplace' },
-    { id: 'orders', label: 'Orders', icon: Truck, path: '/orders' },
-    { id: 'messages', label: 'Messages', icon: MessageCircle, path: '/messages' },
-    { id: 'subscription', label: 'Upgrade', icon: Crown, path: '/subscription' },
-  ];
+  // Conditional nav items based on user type
+  const getNavItems = () => {
+    const baseItems = [
+      { id: 'dashboard', label: 'Dashboard', icon: Home, path: '/dashboard' },
+      { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag, path: '/marketplace' },
+    ];
+    
+    // Add role-specific items
+    if (user?.user_type === 'distributor') {
+      baseItems.push({ id: 'products', label: 'My Products', icon: Box, path: '/products/manage' });
+      baseItems.push({ id: 'directory', label: 'Retailers', icon: Users, path: '/directory' });
+    } else {
+      baseItems.push({ id: 'directory', label: 'Distributors', icon: Users, path: '/directory' });
+    }
+    
+    baseItems.push(
+      { id: 'orders', label: 'Orders', icon: Truck, path: '/orders' },
+      { id: 'messages', label: 'Messages', icon: MessageCircle, path: '/messages' },
+      { id: 'subscription', label: 'Upgrade', icon: Crown, path: '/subscription' }
+    );
+    
+    return baseItems;
+  };
+  
+  const navItems = getNavItems();
 
   const getInitials = (name) => {
     return name
