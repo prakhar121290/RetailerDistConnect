@@ -240,11 +240,12 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input-field pl-10 sm:pl-12"
+                    className={`input-field pl-10 sm:pl-10 ${errors.email ? 'border-red-500' : ''}`}
                     required
                     data-testid="login-email-input"
                   />
                 </div>
+                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
               </div>
               
               <div className="space-y-2">
@@ -255,14 +256,16 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     id="login-password"
                     name="password"
                     type="password"
-                    placeholder="Enter your password"
+                    placeholder="Enter your password (min 6 characters)"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input-field pl-10 sm:pl-12"
+                    className={`input-field pl-10 sm:pl-10 ${errors.password ? 'border-red-500' : ''}`}
                     required
+                    minLength={6}
                     data-testid="login-password-input"
                   />
                 </div>
+                {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
               </div>
               
               <Button 
