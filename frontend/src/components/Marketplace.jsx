@@ -139,14 +139,26 @@ const ProductCard = ({ product, addToComparison, onWishlistToggle, isInWishlist,
       
       <div className="flex space-x-2 pt-2">
         <Link to={`/product/${product.id}`} className="flex-1">
-          <Button size="sm" className="w-full btn-primary" data-testid={`view-product-${product.id}`}>
+          <Button size="sm" className="w-full" variant="outline" data-testid={`view-product-${product.id}`}>
             <Eye className="w-4 h-4 mr-2" />
-            View Details
+            Details
           </Button>
         </Link>
-        <Button size="sm" variant="outline" className="px-3">
-          <MessageCircle className="w-4 h-4" />
-        </Button>
+        {cartQuantity > 0 ? (
+          <Badge className="bg-primary text-white px-3 py-2">
+            {cartQuantity} in cart
+          </Badge>
+        ) : (
+          <Button 
+            size="sm" 
+            className="flex-1 btn-primary"
+            onClick={() => addToCart(product, quantity)}
+            data-testid={`add-to-cart-${product.id}`}
+          >
+            <Plus className="w-4 h-4 mr-1" />
+            Add
+          </Button>
+        )}
       </div>
     </CardContent>
   </Card>
