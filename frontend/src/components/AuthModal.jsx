@@ -380,6 +380,9 @@ const AuthModal = ({ isOpen, onClose, onLogin }) => {
                     <Input
                       id="phone"
                       name="phone"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       placeholder="9876543210"
                       value={formData.phone}
                       onChange={handleInputChange}
