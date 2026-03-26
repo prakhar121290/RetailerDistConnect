@@ -101,7 +101,7 @@ def generate_invoice_pdf(order: dict, retailer: dict, distributor: dict, product
     elements.append(Spacer(1, 20))
     
     # Invoice Title
-    elements.append(Paragraph(f"INVOICE", styles['Heading1']))
+    elements.append(Paragraph("INVOICE", styles['Heading1']))
     elements.append(Paragraph(f"Invoice #: INV-{order['id'][:8].upper()}", styles['Normal']))
     
     order_date = order.get('created_at')
