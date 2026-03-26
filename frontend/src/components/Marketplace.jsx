@@ -217,6 +217,7 @@ const DistributorCard = ({ distributor }) => (
 );
 
 const Marketplace = ({ user, onLogout, token }) => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [distributors, setDistributors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -230,6 +231,8 @@ const Marketplace = ({ user, onLogout, token }) => {
   const [comparison, setComparison] = useState([]);
   const [showComparison, setShowComparison] = useState(false);
   const [wishlistIds, setWishlistIds] = useState(new Set());
+  const [cart, setCart] = useState([]); // Cart state
+  const [showCart, setShowCart] = useState(false); // Show cart panel
 
   const API_URL = process.env.REACT_APP_BACKEND_URL;
 
