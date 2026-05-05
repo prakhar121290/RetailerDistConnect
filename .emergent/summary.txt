@@ -1,179 +1,143 @@
-<analysis>**original_problem_statement:** The user wants to build a full-stack B2B marketplace application named Retail Connect that connects retailers and distributors in the Indian baby care industry.
-
+<analysis>**original_problem_statement:** The user wants to build a full-stack B2B marketplace application named Retail Connect that connects retailers and distributors in the Indian baby care industry. 
 **PRODUCT REQUIREMENTS:**
--   **Core Functionality:** Allow retailers to find distributors with the best deals and vice-versa. Use dummy data for an initial MVP.
--   **User Engagement:** The application should be interactive to encourage repeat usage.
--   **Subscription Model:** Implement a subscription model where both retailers and distributors can pay for premium placement (e.g., appearing at the top of search results). This should be a realistic model that provides tangible value.
--   **Advanced Search/Comparison:** Users should be able to search for products, see a clear comparison listing, and have options to manage order quantities, bulk offers, and discounts.
--   **Full Site Audit & Enhancement:** A comprehensive analysis of the existing application for issues related to accessibility, performance, SEO, security, and UX. Following the audit, automatically fix all critical/high severity issues, redesign the UI using a modern e-commerce template, and enhance UX with animations, loading states, and trust signals.
--   **Additional Features:** Implement Wishlist, Product Reviews, Order Tracking, Quick Reorder, Order Payments, and PDF Invoice Generation.
--   **Deployment:** Make the application live and accessible via a custom domain.
+- Role-based user authentication (Retailer/Distributor).
+- Product marketplace with advanced search, cart, and checkout functionalities.
+- Subscription model where users pay for premium placements.
+- End-to-End Order Management, Quick Reorder, Wishlist, Product Reviews, Order Tracking, and PDF Invoice Generation.
+- SMS Notifications for order updates.
+- Full deployment to a custom production domain ().
 
-**User's preferred language**: English
+**User's preferred language**: English (INSTRUCT NEXT AGENT: You MUST respond in English only).
 
-**what currently exists?**
-A feature-rich, full-stack B2B marketplace (React + FastAPI + MongoDB) is fully functional. The initial MVP has been significantly expanded to include a complete, end-to-end transactional workflow.
-
-Key features include:
--   Role-based user authentication (Retailer/Distributor).
--   A product marketplace with advanced search and subscription-based priority listings.
--   A full subscription system using Stripe for checkout.
--   **End-to-End Order Management:** Users can place orders, which can then be paid for via a Stripe checkout session.
--   **Quick Reorder:** Retailers can reorder previous purchases with a single click from their dashboard.
--   **Wishlist & Reviews:** Users can add products to a wishlist and leave reviews/ratings on product pages.
--   **Order Tracking:** A detailed order tracking page shows the status history of each purchase.
--   **Invoice Generation:** Completed orders have an associated PDF invoice that can be downloaded.
--   **SMS Notifications:** The backend infrastructure for sending Twilio SMS notifications for order status updates is implemented but requires user credentials to be functional.
--   The application has passed all health checks and is ready for production deployment.
+**what currently exists?** 
+A feature-rich B2B marketplace is fully functional locally. The app includes role-based dashboards, Stripe subscription and checkout, wishlists, reviews, dynamic cart, distributor product management, and user directories. The backend recently underwent a password hashing migration from  to  to resolve Kubernetes deployment compatibility issues. The frontend is robust with strict input validations and mobile-responsive UI. Currently, the application is failing to stay alive in the production Kubernetes deployment environment.
 
 **Last working item**:
--   Last item agent was working: Preparing the application for production deployment with the user-specified custom domain . The agent has already performed health checks and fixed critical pre-deployment issues (like hardcoded secrets).
--   Status: IN PROGRESS
--   Agent Testing Done: Y (Health checks passed, all APIs verified)
--   Which testing method agent to use? The next agent should update the  in  and  in  to the user's custom domain, restart the services, and then call the  to make the site live.
--   User Testing Done: N
+- **Last item agent was working**: Debugging a production deployment crash loop. The backend  server is starting and restarting repeatedly in the deployment container without throwing an explicit Python traceback, indicating a potential health check failure, port binding issue, or silent exit.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: N (for the latest crash loop logs)
+- **Which testing method agent to use?** Troubleshoot agent / manual log analysis and backend health check endpoint validation.
+- **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   There are no known bugs or technical issues. The current focus is on completing the deployment task.
+  - Issue 1: Production Deployment Server Crash Loop (P0)
+     - Attempted fixes: The previous agent successfully fixed an  related to  by completely removing  and  and replacing them with . However, the latest deployment logs show Uvicorn starting and restarting repeatedly without a stack trace.
+     - Next debug checklist: 
+       1. Check if the  (or similar) endpoint is correctly implemented and returning 200 OK.
+       2. Verify if  or  logic in  is causing a startup failure in the production environment.
+       3. Ensure FastAPI is binding to  correctly and not crashing due to an unhandled startup event.
+       4. Call  or  to inspect the container state.
+     - Why fix this issue and what will be achieved with the fix? It is the final blocker preventing the app from going live.
+     - Status: IN PROGRESS
+     - Is recurring issue? Y (Deployment has failed multiple times due to environment discrepancies).
+     - Should Test frontend/backend/both after fix? backend (Deployment logs)
+     - Blocked on other issue: None
 
 **In progress Task List**:
--   Task 1: Production Deployment (P0)
-
-**Task Detail**:
--   **Task 1:** Production Deployment
-    -   **Where to resume:** The previous agent was about to configure the environment for the custom domain. The next steps are:
-        1.  Edit  to set .
-        2.  Edit  to set .
-        3.  Restart backend and frontend services using backend                          RUNNING   pid 48, uptime 0:00:08
-code-server                      STOPPED   Not started
-frontend                         STOPPED   Feb 02 07:17 AM
-mongodb                          RUNNING   pid 50, uptime 0:00:08
-nginx-code-proxy                 RUNNING   pid 47, uptime 0:00:08
-supervisor> .
-        4.  Call the  to initiate the deployment process.
-        5.  Inform the user about the next steps for linking their domain (DNS configuration).
-    -   **What will be achieved with this?** The application will be deployed to production, making it ready to be linked to the user's custom domain.
-    -   **Status:** IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** No, health checks have already passed.
-    -   **Blocked on something:** None.
+  - Task 1: Production Deployment
+     - Where to resume: Analyze the latest deployment logs shared by the user (Uvicorn restarts), fix the root cause in , and successfully deploy the application.
+     - What will be achieved with this? The app will finally be live at .
+     - Status: IN PROGRESS
+     - Should Test frontend/backend/both after fix? backend
+     - Blocked on something: Issue 1 (Crash loop)
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    -   **(P1) Activate Twilio SMS Notifications:** Guide the user on where to add their Twilio Account SID, Auth Token, and phone number in the  file to enable functional SMS alerts for order status updates.
--   **Future Tasks:**
-    -   **(P2) Implement Dark Mode:** Add a toggle for a dark theme to reduce eye strain for users working long hours.
-    -   **(P2) Add Related Products Feature:** On the product detail page, suggest related items to increase the average order value.
-    -   **(P2) Implement Reorder Reminders:** Create a notification system (email or in-app) to remind retailers about products they haven't reordered in a set period (e.g., 30 days).
+  - **Upcoming Tasks:**
+    - (P1) Refactor : The backend monolith is >2300 lines long. It needs to be refactored into a proper structure (, , , ) for scalability.
+    - (P1) Activate Twilio SMS Notifications: Guide the user to provide Twilio credentials in the  file to activate the currently mocked SMS feature.
+  - **Future Tasks:**
+    - (P2) Implement Dark Mode: Toggle for a dark theme.
+    - (P2) Add Related Products Feature: On the product detail page.
+    - (P2) Implement Reorder Reminders: Email or in-app notifications for 30-day reorder reminders.
 
 **Completed work in this session**
--   Fixed a critical frontend build failure (Unterminated JSX contents) in .
--   Completed a full site overhaul, addressing UI, SEO, accessibility, and performance issues.
--   Implemented Quick Reorder feature (backend and frontend).
--   Implemented Wishlist feature across the application.
--   Implemented a Product Reviews and Ratings system.
--   Implemented a full Order Tracking page with status history.
--   Integrated Stripe for order payments and added PDF invoice generation.
--   Added backend infrastructure for Twilio SMS notifications.
--   Fixed UI bugs in the Auth Modal (icon overlap, close button styling) for mobile and desktop.
--   Updated testimonial avatars with more culturally representative images.
--   Prepared the app for deployment by externalizing the JWT secret key and running comprehensive health checks.
--   Provided the user with expert analysis comparing the app to IndiaMART and created two investor pitch decks.
+- Production environment variables setup (, , CORS) for .
+- Auth validations: Strict numeric parsing for Pincode/Phone, custom Email validation error.
+- UI Updates: Contact info updated, Emergent badge removed, logo spacing fixed, input padding adjusted.
+- Feature: Distributor Product Management ().
+- Feature: Retailer/Distributor Directories ().
+- Feature: Dynamic Cart and Checkout workflow (, ).
+- Backend Migration: Swapped  and  for  to fix deployment dependency issues.
 
 **Earlier issues found/mentioned but not fixed**
--   None.
+- None.
 
 **Known issue recurrence from previous fork**
--   None.
+  - Issue recurrence in previous fork: None
+  - Recurrence count: 0
+  - Status: RESOLVED
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend:** React, Tailwind CSS, Shadcn UI, , , .
--   **Backend:** FastAPI (Python), Pydantic.
--   **Database:** MongoDB.
--   **Integrations:** Stripe (payments), Twilio (SMS infrastructure),  (PDF generation).
+- Frontend: React, Tailwind CSS, Shadcn UI
+- Backend: FastAPI (Python), Pydantic,  (Password Hashing)
+- Database: MongoDB
+- Deployment: Kubernetes, Emergent Deployments
 
 **key DB schema**
--   **users:** 
--   **products:** 
--   **orders:** 
--   **wishlists:** 
--   **reviews:** 
+  - users: 
+  - products: 
+  - orders: 
 
 **changes in tech stack**
--   : Added for PDF invoice generation.
--   : Added for SMS notifications.
+  - : Replaced  and  entirely for password hashing to resolve native C-extension compatibility issues in the deployment container.
 
 **All files of reference**
--   : Heavily modified to add APIs for orders, payments, invoices, wishlist, reviews, and tracking.
--   : Updated with all new routes and state management for new features.
--   : Fixed build error and UI/avatar issues.
--   : Fixed critical UI bugs with icon positioning and the close button.
--   : Updated to seed orders, reviews, and other test data.
--   **New Frontend Components:** , , , , , , , , , .
+  - : Heavily updated. Replaced hashing logic, added checkout endpoints, implemented dynamic origin URLs.
+  - : Updated to generate argon2 hashes for dummy users.
+  - : Cleaned up (removed passlib/bcrypt, added argon2-cffi).
+  - : Created for distributors to manage products.
+  - : Created for listing network users.
+  - : Created for order finalization.
+  - : Updated with regex validations and input modes.
 
 **Areas that need refactoring**:
--   **CRITICAL:** The  file is now over 1800 lines long. It is a monolith containing all models, routes, and business logic. It MUST be refactored into a proper project structure with subdirectories for , , , and  to ensure maintainability and scalability.
+  - : This file is massively overgrown (>2300 lines). It holds all schemas, endpoints, and DB logic. Breaking this down is a high-priority technical debt item.
 
 **key api endpoints**
--   
--   
--   
--   
--   
--   
--    (GET, POST, DELETE)
--    (GET, POST)
--   All previous endpoints for auth, products, subscriptions, etc., are still active.
+  - ,  (Argon2 implementation)
+  - ,  (COD/Online logic)
+  -  (Distributor specific)
+  - , 
 
 **Critical Info for New Agent**
--   **The app is feature-complete and ready for deployment.** Your immediate task is to set the production environment variables and trigger the deployment process as requested by the user.
--   The user wants to use the custom domain .
--   The backend  file is a monolith and urgently needs refactoring. This should be proposed to the user as the next major technical task after deployment.
--   **Twilio is not functional.** The integration is coded, but it requires the user to provide their credentials in the  file. Do not assume SMS messages will work.
+- **DO NOT** attempt to install or use  or  in the Python environment. The app strictly uses  now because the production container chokes on older bcrypt versions.
+- The immediate blocker is interpreting the latest deployment logs: Uvicorn starts and restarts infinitely without throwing an error. Look for missing environment variables, health-check endpoint failures (?), or port binding issues () that might cause the load balancer to kill the pod.
 
 **documents and test reports created in this job**
--    (created and updated throughout)
--   
--   
--   
--   
+  - 
+  - 
+  - 
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Wants to make the website live at . **(IN PROGRESS)**
-2.  **Agent:** Provided two detailed investor pitches.
-3.  **User:** Asked for investor pitches.
-4.  **Agent:** Replied with expert analysis comparing the app to IndiaMART.
-5.  **User:** Asked for an expert comparison between the app and IndiaMART.
-6.  **Agent:** Confirmed deployment readiness and instructed the user on how to deploy and set up a custom domain.
-7.  **User:** Asked about deployment status and changing the production URL.
-8.  **Agent:** Completed fixing deployment blockers.
-9.  **User:** Requested a deployment health check.
-10. **Agent:** Confirmed UI fixes for the auth modal and testimonials.
-11. **User:** Reported UI issues on the sign-in/create account pages (icon overlap) and requested more realistic avatars for testimonials, providing screenshots. **(RESOLVED)**
+ - User: Requested the app be deployed to .
+ - User: Pointed out 5 UI/Validation issues (Contact info, Emergent badge, padding, strict phone/pin validations). (RESOLVED)
+ - User: Pointed out 4 logic issues (Distributor product management, Cart/Checkout workflow breakage, Reorder workflow breakage, Logo spacing). (RESOLVED)
+ - User: Refined requirement for numeric-only pincode validation and custom email error message. (RESOLVED)
+ - User: Asked to push code to GitHub and deploy to production.
+ - User: Shared deployment logs showing . (RESOLVED by removing passlib/bcrypt)
+ - User: Shared deployment logs showing the same error again (dependency caching). (RESOLVED by migrating to argon2)
+ - User: Shared deployment logs showing Uvicorn repeatedly restarting without a stack trace. (PENDING - Current working item)
 
 **Project Health Check:**
--   **Broken:** None.
--   **Mocked:**
-    -   All application data (users, products, orders) is mocked via .
-    -   Twilio SMS notifications are mocked (the code will attempt to send but will fail without valid credentials).
+- Broken: Production Kubernetes Deployment (Uvicorn silent crash loop).
+- Mocked: Twilio SMS Notifications (Requires actual keys). Seed data generated by .
 
 **3rd Party Integrations**
--   **Stripe (Payments):** Fully integrated for subscriptions and order payments using a test key.
--   **Twilio (SMS):** Integrated (code and SDK are present) but **NOT FUNCTIONAL**. Requires user to provide , , and  in .
--   **reportlab (PDF Generation):** Integrated and functional for creating PDF invoices.
+  - Stripe (Payments) — requires User API Key (Test key already present)
+  - Twilio (SMS) — requires User API Key (Infrastructure built, keys missing)
 
 **Testing status**
--   **Testing agent used after significant changes:** YES (4 iterations: 5, 6, 7, 8).
--   **Troubleshoot agent used after agent stuck in loop:** NO
--   **Test files created:** None.
--   **Known regressions:** None.
+  - Testing agent used after significant changes: YES (iterations 9, 10)
+  - Troubleshoot agent used after agent stuck in loop: NO (Highly recommended for the next step)
+  - Test files created: , 
+  - Known regressions: None locally.
 
 **Credentials to test flow:**
--   Execute  to get credentials for dummy users. Last known credentials were:
-    -   **Retailer:**  / 
-    -   **Distributor:**  / 
+  - Retailer:  / 
+  - Distributor:  / 
 
 **What agent forgot to execute**
--   The agent has not yet updated the  files with the user's requested production domain () and has not called the . This is the immediate next step to fulfill the user's request.</analysis>
+- The agent was analyzing the final Uvicorn loop logs but ran out of context before it could utilize the  or  to figure out why the container was restarting silently.</analysis>

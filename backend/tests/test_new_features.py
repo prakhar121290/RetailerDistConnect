@@ -10,7 +10,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://babycarehub.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://distributor-test.preview.emergentagent.com')
 
 # Test credentials
 RETAILER_EMAIL = "anita@littlestars.com"

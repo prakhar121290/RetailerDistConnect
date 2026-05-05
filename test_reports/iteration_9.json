@@ -104,7 +104,7 @@
 
   "bug_fixed": {
     "issue": "Login/Registration not working - 404 error",
-    "root_cause": "AuthModal.jsx was calling axios.post('/api/auth/login') but axios.defaults.baseURL was already set to 'https://babycarehub.preview.emergentagent.com/api', resulting in double /api/api/ prefix",
+    "root_cause": "AuthModal.jsx was calling axios.post('/api/auth/login') but axios.defaults.baseURL was already set to 'https://distributor-test.preview.emergentagent.com/api', resulting in double /api/api/ prefix",
     "fix_applied": "Changed axios calls from '/api/auth/login' to '/auth/login' and '/api/auth/register' to '/auth/register' in AuthModal.jsx",
     "files_modified": ["/app/frontend/src/components/AuthModal.jsx"]
   }
