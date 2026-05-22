@@ -88,7 +88,7 @@ const OrderCheckout = ({
         </CardHeader>
         <CardContent className="space-y-4">
           {products.map((item, idx) => (
-            <div key={idx} className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
+            <div key={item.product_id || item.id || `co-${idx}`} className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
               {item.image ? (
                 <img 
                   src={item.image} 

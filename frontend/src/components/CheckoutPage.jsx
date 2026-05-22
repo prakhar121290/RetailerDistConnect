@@ -171,7 +171,7 @@ const CheckoutPage = ({ user, onLogout, token }) => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {cartItems.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-4 p-3 bg-muted/30 rounded-xl" data-testid={`cart-item-${idx}`}>
+                    <div key={item.product_id || item.id || `cart-${idx}`} className="flex items-center gap-4 p-3 bg-muted/30 rounded-xl" data-testid={`cart-item-${idx}`}>
                       {item.image ? (
                         <img 
                           src={item.image} 

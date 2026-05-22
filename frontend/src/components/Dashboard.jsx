@@ -160,11 +160,11 @@ const Dashboard = ({ user, onLogout, token }) => {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3">
-            {actions.map((action, index) => {
+            {actions.map((action) => {
               const Icon = action.icon;
               return (
                 <Button
-                  key={index}
+                  key={action.title}
                   variant="outline"
                   className="h-auto p-4 flex flex-col items-center space-y-2 hover:shadow-md transition-all duration-300 border-border hover:border-primary/50"
                   data-testid={`quick-action-${action.title.toLowerCase().replace(/\s/g, '-')}`}

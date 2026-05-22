@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,23 +34,23 @@ const Messages = ({ user, onLogout }) => {
 
   useEffect(() => {
     fetchConversations();
-  }, []);
+  }, [fetchConversations]);
 
   useEffect(() => {
     if (activeConversation) {
       fetchMessages(activeConversation.id);
     }
-  }, [activeConversation]);
+  }, [activeConversation, fetchMessages]);
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, scrollToBottom]);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, []);
 
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     try {
       // Mock conversations for demo
       const mockConversations = [
@@ -95,9 +95,9 @@ const Messages = ({ user, onLogout }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchMessages = async (conversationId) => {
+  const fetchMessages = useCallback(async (conversationId) => {
     try {
       // Mock messages for demo
       const mockMessages = [
@@ -152,7 +152,7 @@ const Messages = ({ user, onLogout }) => {
     } catch (error) {
       toast.error('Failed to load messages');
     }
-  };
+  }, [user.id]);
 
   const sendMessage = async (e) => {
     e.preventDefault();

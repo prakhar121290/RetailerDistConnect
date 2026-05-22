@@ -53,7 +53,7 @@ const OrderTrackingTimeline = ({ statusHistory, currentStatus }) => {
         const isCompleted = statusOrder.indexOf(entry.status) <= currentIndex;
         
         return (
-          <div key={index} className="relative flex gap-4 pb-6 last:pb-0">
+          <div key={`${entry.status}-${entry.timestamp || index}`} className="relative flex gap-4 pb-6 last:pb-0">
             {/* Status Dot */}
             <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center ${
               isCompleted ? config.color : 'bg-muted'
@@ -255,7 +255,7 @@ const OrderTrackingDetail = ({ orderId, token, onBack }) => {
           <div className="space-y-2">
             <h4 className="font-medium text-sm text-muted-foreground">Items</h4>
             {tracking.products.map((item, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-2 bg-muted/30 rounded-lg">
+              <div key={item.product_id || `track-prod-${idx}`} className="flex items-center gap-3 p-2 bg-muted/30 rounded-lg">
                 {item.product_image ? (
                   <img
                     src={item.product_image}

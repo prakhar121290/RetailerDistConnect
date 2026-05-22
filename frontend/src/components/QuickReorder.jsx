@@ -205,7 +205,7 @@ const QuickReorder = ({ token }) => {
                 <div className="space-y-3 mb-4">
                   {order.products.map((item, idx) => (
                     <div 
-                      key={idx} 
+                      key={`${order.id}-${item.product_id || idx}`} 
                       className={`flex items-center gap-3 p-3 rounded-lg ${
                         item.is_available ? 'bg-muted/30' : 'bg-red-50'
                       }`}

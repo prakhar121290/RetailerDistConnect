@@ -140,8 +140,8 @@ const SubscriptionPlans = ({ user, onLogout }) => {
 
         <CardContent className="space-y-6">
           <div className="space-y-3">
-            {plan.features.map((feature, index) => (
-              <div key={index} className="flex items-start space-x-3">
+            {plan.features.map((feature) => (
+              <div key={feature} className="flex items-start space-x-3">
                 <div className={`mt-0.5 ${
                   plan.color === 'primary' ? 'text-primary' : 
                   plan.color === 'secondary' ? 'text-secondary' : 'text-muted-foreground'
@@ -160,7 +160,7 @@ const SubscriptionPlans = ({ user, onLogout }) => {
               <span className="text-muted-foreground">Search Priority</span>
               <div className="flex items-center space-x-1">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className={`w-2 h-2 rounded-full ${
+                  <div key={`priority-dot-${i}`} className={`w-2 h-2 rounded-full ${
                     i < (plan.priority_score / 50) ? 'bg-primary' : 'bg-muted'
                   }`} />
                 ))}
@@ -291,8 +291,8 @@ const SubscriptionPlans = ({ user, onLogout }) => {
               Why Upgrade to Premium?
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
-              {benefits[user.user_type].map((benefit, index) => (
-                <div key={index} className="text-center space-y-3">
+              {benefits[user.user_type].map((benefit) => (
+                <div key={benefit.title} className="text-center space-y-3">
                   <div className="flex justify-center">
                     {benefit.icon}
                   </div>

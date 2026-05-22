@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -288,6 +288,27 @@ const Marketplace = ({ user, onLogout, token }) => {
       setLoading(false);
     }
   }, [activeTab, selectedCategory, selectedCity, searchTerm, sortBy, priceRange]);
+
+  // Memoize expensive filters so we don't recompute on every render
+  const filteredProducts = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    if (!q) return products;
+    return products.filter(product =>
+      product.name.toLowerCase().includes(q) ||
+      product.description.toLowerCase().includes(q) ||
+      product.brand.toLowerCase().includes(q)
+    );
+  }, [products, searchTerm]);
+
+  const filteredDistributors = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    if (!q) return distributors;
+    return distributors.filter(distributor =>
+      distributor.business_name.toLowerCase().includes(q) ||
+      distributor.name.toLowerCase().includes(q) ||
+      distributor.city.toLowerCase().includes(q)
+    );
+  }, [distributors, searchTerm]);
 
   useEffect(() => {
     fetchWishlist();
@@ -607,24 +628,17 @@ const Marketplace = ({ user, onLogout, token }) => {
                 </div>
               ) : products.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {products
-                    .filter(product => 
-                      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      product.brand.toLowerCase().includes(searchTerm.toLowerCase())
-                    )
-                    .map((product) => (
-                      <ProductCard 
-                        key={product.id} 
-                        product={product} 
-                        addToComparison={addToComparison}
-                        onWishlistToggle={handleWishlistToggle}
-                        isInWishlist={wishlistIds.has(product.id)}
-                        addToCart={addToCart}
-                        cartQuantity={getCartQuantity(product.id)}
-                      />
-                    ))
-                  }
+                  {filteredProducts.map((product) => (
+                    <ProductCard 
+                      key={product.id} 
+                      product={product} 
+                      addToComparison={addToComparison}
+                      onWishlistToggle={handleWishlistToggle}
+                      isInWishlist={wishlistIds.has(product.id)}
+                      addToCart={addToCart}
+                      cartQuantity={getCartQuantity(product.id)}
+                    />
+                  ))}
                 </div>
               ) : (
                 <div className="text-center py-12">
@@ -657,16 +671,9 @@ const Marketplace = ({ user, onLogout, token }) => {
                 </div>
               ) : distributors.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {distributors
-                    .filter(distributor => 
-                      distributor.business_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      distributor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      distributor.city.toLowerCase().includes(searchTerm.toLowerCase())
-                    )
-                    .map((distributor) => (
-                      <DistributorCard key={distributor.id} distributor={distributor} />
-                    ))
-                  }
+                  {filteredDistributors.map((distributor) => (
+                    <DistributorCard key={distributor.id} distributor={distributor} />
+                  ))}
                 </div>
               ) : (
                 <div className="text-center py-12">

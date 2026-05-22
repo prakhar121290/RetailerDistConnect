@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,15 +47,15 @@ const ProductDetail = ({ user, onLogout, token }) => {
 
   useEffect(() => {
     fetchProductDetails();
-  }, [id]);
+  }, [fetchProductDetails]);
 
   useEffect(() => {
     if (token && id) {
       checkWishlistStatus();
     }
-  }, [token, id]);
+  }, [token, id, checkWishlistStatus]);
 
-  const checkWishlistStatus = async () => {
+  const checkWishlistStatus = useCallback(async () => {
     try {
       const response = await axios.get(`${API_URL}/api/wishlist/check/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -64,7 +64,7 @@ const ProductDetail = ({ user, onLogout, token }) => {
     } catch (error) {
       console.error('Error checking wishlist:', error);
     }
-  };
+  }, [id, token]);
 
   const toggleWishlist = async () => {
     if (!token) {
@@ -94,7 +94,7 @@ const ProductDetail = ({ user, onLogout, token }) => {
     }
   };
 
-  const fetchProductDetails = async () => {
+  const fetchProductDetails = useCallback(async () => {
     try {
       const productResponse = await axios.get(`/products/${id}`);
       setProduct(productResponse.data);
@@ -109,7 +109,7 @@ const ProductDetail = ({ user, onLogout, token }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, navigate]);
 
   const handleOrderNow = async () => {
     if (quantity < product.min_order_quantity) {
@@ -216,7 +216,7 @@ const ProductDetail = ({ user, onLogout, token }) => {
                 <div className="flex space-x-2 overflow-x-auto pb-2">
                   {images.map((image, index) => (
                     <button
-                      key={index}
+                      key={image}
                       onClick={() => setActiveImageIndex(index)}
                       className={`flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
                         index === activeImageIndex ? 'border-primary' : 'border-transparent'

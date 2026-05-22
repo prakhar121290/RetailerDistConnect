@@ -440,7 +440,7 @@ const LandingPage = ({ onGetStarted }) => {
               <CardContent className="p-8 space-y-6">
                 <div className="flex text-yellow-500">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-current" />
+                    <Star key={`t1-star-${i}`} className="w-5 h-5 fill-current" />
                   ))}
                 </div>
                 <p className="text-muted-foreground italic">
@@ -488,7 +488,7 @@ const LandingPage = ({ onGetStarted }) => {
               <CardContent className="p-8 space-y-6">
                 <div className="flex text-yellow-500">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-current" />
+                    <Star key={`t3-star-${i}`} className="w-5 h-5 fill-current" />
                   ))}
                 </div>
                 <p className="text-muted-foreground italic">

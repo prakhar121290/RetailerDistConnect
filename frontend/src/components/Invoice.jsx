@@ -230,7 +230,7 @@ const Invoice = ({ orderId, token, onClose }) => {
                 </thead>
                 <tbody>
                   {invoice.products.map((product, idx) => (
-                    <tr key={idx} className="border-t">
+                    <tr key={product.product_id || `inv-${idx}`} className="border-t">
                       <td className="p-3 text-sm">{idx + 1}</td>
                       <td className="p-3">
                         <p className="font-medium text-sm">{product.product_name}</p>
