@@ -198,8 +198,20 @@ def generate_invoice_pdf(order: dict, retailer: dict, distributor: dict, product
 # Create the main app without a prefix
 app = FastAPI(title="RetailConnect - Baby Care B2B Marketplace", version="1.0.0")
 
+# Kubernetes/load-balancer health probes (no /api prefix)
+@app.get("/health")
+@app.head("/health")
+async def health_check():
+    return {"status": "ok"}
+
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+
+# Mirror the health check under /api for consistency
+@api_router.get("/health")
+@api_router.head("/health")
+async def api_health_check():
+    return {"status": "ok"}
 
 
 # Helper Functions
