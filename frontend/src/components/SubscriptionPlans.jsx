@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,11 +27,7 @@ const SubscriptionPlans = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState(null);
 
-  useEffect(() => {
-    fetchPlansAndSubscription();
-  }, []);
-
-  const fetchPlansAndSubscription = async () => {
+  const fetchPlansAndSubscription = useCallback(async () => {
     try {
       const [plansResponse, subscriptionResponse] = await Promise.all([
         axios.get('/subscription/plans'),
@@ -46,7 +42,11 @@ const SubscriptionPlans = ({ user, onLogout }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchPlansAndSubscription();
+  }, [fetchPlansAndSubscription]);
 
   const handleUpgrade = async (planId) => {
     if (planId === 'free' || planId === currentPlan?.plan_id) {
