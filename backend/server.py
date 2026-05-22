@@ -2315,6 +2315,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+@app.on_event("startup")
+async def startup_seed_demo():
+    """Idempotently seed demo users + products so the deployed app
+    always has working test credentials. Safe in production — only upserts."""
+    from seed_demo import seed_demo_data
+    await seed_demo_data(db)
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
