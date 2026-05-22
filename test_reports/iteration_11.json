@@ -1,0 +1,67 @@
+{
+  "summary": "Regression testing after code-quality fixes (14 array-index-as-key fixes, useMemo in Marketplace, useCallback in Messages/ProductDetail). Backend: 14/14 tests passing including /health (root + /api), retailer & distributor login, products list, products/enhanced search, distributors, wishlist GET/POST/DELETE, reviews, and demo-seeder idempotency. Frontend: landing page loads cleanly with no React warnings or duplicate-key errors in console (confirms key fixes), Messages/Subscription/Checkout routes render. No functional regressions detected from the code-quality cleanups.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": {
+    "backend_api_tests": [
+      "GET /health -> 200 (root, K8s liveness)",
+      "HEAD /health -> 200 (K8s probe)",
+      "GET /api/health -> 200 {status: ok}",
+      "POST /api/auth/login retailer (vinay@babywonderland.com) -> 200 + JWT",
+      "POST /api/auth/login distributor (rajesh@abcdistributors.com) -> 200 + JWT",
+      "POST /api/auth/login invalid creds -> 401",
+      "GET /api/products -> 200 (seeded products returned)",
+      "GET /api/products/enhanced?search=baby -> 200",
+      "GET /api/distributors -> 200 (seeded distributors)",
+      "GET /api/wishlist unauthenticated -> 401/403",
+      "GET /api/wishlist (retailer JWT) -> 200",
+      "POST + DELETE /api/wishlist/{product_id} (retailer) -> 200/204",
+      "GET /api/products/{id}/reviews -> 200 (dict with reviews list, avg_rating, distribution)",
+      "Seeder idempotency: all 4 demo users (2 retailers + 2 distributors) can login (proves upsert-based seed_demo.py)"
+    ],
+    "frontend_tests": [
+      "Landing page loads — title correct, no React errors, no duplicate-key warnings in console",
+      "Get Started -> AuthModal opens (Sign In/Create Account tabs visible)",
+      "Subscription plans route /subscription renders plan tier text",
+      "Messages route /messages renders without crash",
+      "Checkout route /checkout renders without crash",
+      "Console: zero React warnings about array keys or stale state after code-quality fixes"
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_regression_iter11.py",
+    "/app/test_reports/pytest/regression_iter11.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "seed_demo.py confirmed idempotent (uses update_one(..., upsert=True), no delete_many) — production-safe.",
+    "Backend reviews endpoint returns dict {reviews, avg_rating, rating_distribution, total_reviews} (not bare list). Document this in API contract for frontend consumers.",
+    "Console shows non-blocking CSP warnings for PostHog and Cloudflare Insights — consider widening script-src CSP if analytics are needed, otherwise harmless.",
+    "Code-quality fixes verified by absence of React 'Each child in a list should have a unique key' warnings and no 'React Hook ... missing dependency' warnings in console during landing/dashboard/marketplace navigation."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_regression_iter11.py (new regression suite)"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 pytest tests passed)",
+    "frontend": "Smoke + console regression PASS; no React key/dep warnings observed"
+  },
+  "test_credentials": {
+    "retailer": "vinay@babywonderland.com / password123",
+    "retailer2": "anita@littlestars.com / password123",
+    "distributor": "rajesh@abcdistributors.com / password123",
+    "distributor2": "priya@premiumbabycare.com / password123"
+  },
+  "seed_data_creation": "None — used existing demo data seeded by seed_demo.py on backend startup.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend 14/14 regression pass. The recently-applied code-quality cleanups (array-index-as-key in 11 components, useMemo in Marketplace, useCallback in Messages.jsx and ProductDetail.jsx) introduced no functional regressions. /health and /api/health both return 200. Seeder is idempotent — safe across restarts. AuthModal has data-testid='login-submit-btn'. Note: Reviews API returns object with `reviews` list, not bare list. Messages.jsx uses mocked conversation data by design. Twilio SMS is no-op without creds (by design). Test file: /app/backend/tests/test_regression_iter11.py.",
+  "rca_of_the_issue": "N/A — no bugs found this iteration. Regression run only."
+}
